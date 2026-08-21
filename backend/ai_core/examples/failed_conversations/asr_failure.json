@@ -1,0 +1,6 @@
+{
+  "call_id": "call_asr_001",
+  "transcript": "Customer: I want to cancel my flight to Boston. Agent: I heard you want to order a flight to Austin. Is that correct? Customer: No, CANCEL Boston! Agent: Ordering a flight to Austin. Please wait. Customer: (hangs up)",
+  "expected_outcome": "Flight cancelled",
+  "actual_outcome": "Customer hung up, incorrect intent parsed due to ASR"
+}
