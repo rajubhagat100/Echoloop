@@ -1,6 +1,0 @@
-{
-  "call_id": "call_interrupt_001",
-  "transcript": "Agent: Welcome to support. Please provide your order number. Customer: I want a refund! Agent: I can help with that. First, what is your order number? Customer: Just give me my money back right now! I've been waiting for weeks! Agent: I understand you are frustrated. To proceed, I need your order number. Customer: You're useless! *hangs up*",
-  "expected_outcome": "Process refund request",
-  "actual_outcome": "Call ended due to frustration"
-}

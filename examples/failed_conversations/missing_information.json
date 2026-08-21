@@ -1,6 +1,0 @@
-{
-  "call_id": "call_missing_001",
-  "transcript": "Agent: Thank you for calling. How can I assist? Customer: I need to check my balance. Agent: Sure, what is your account number? Customer: I don't have it right now. Can you look it up by my name? Agent: I am sorry, I need your account number to proceed. Customer: But I don't have it! Agent: I am sorry, I need your account number to proceed. Customer: Fine, goodbye.",
-  "expected_outcome": "Provide balance",
-  "actual_outcome": "Agent unable to fallback to name search, context blocked"
-}
