@@ -10,7 +10,7 @@ from app.models.failure import Failure, RootCause, DigitalTwin
 from app.models.test import TestCase, TestRun, Evaluation
 from app.workers.queue import dequeue_job, ANALYSIS_QUEUE, TEST_RUN_QUEUE
 from app.workers.retry import execute_with_retry
-from app.agents.pipeline import run_pipeline
+from ai_core.app.main import run_pipeline
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("echoloop.worker")
@@ -195,7 +195,9 @@ def process_test_run_job(
             if evaluator_fn:
                 return evaluator_fn(test_run.test_case)
 
-            # Default evaluation scaffold
+            # TODO: NEXT INTEGRATION TASK
+            # Replace this static evaluation scaffold with the actual Raiyan evaluation harness.
+            # Do not invent evaluation behavior without a defined contract/model specification.
             return {
                 "status": "completed",
                 "result": {
