@@ -1,0 +1,64 @@
+from datetime import datetime
+from typing import Any, Dict, List, Optional
+from uuid import UUID
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class RootCauseCreate(BaseModel):
+    description: str
+    details: Dict[str, Any] = Field(default_factory=dict)
+
+
+class RootCauseResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    failure_id: UUID
+    description: str
+    details: Optional[Dict[str, Any]] = Field(default_factory=dict)
+    created_at: datetime
+
+
+class DigitalTwinCreate(BaseModel):
+    scenario: Dict[str, Any] = Field(default_factory=dict)
+
+
+class DigitalTwinResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    failure_id: UUID
+    scenario: Dict[str, Any] = Field(default_factory=dict)
+    created_at: datetime
+
+
+class FailureCreate(BaseModel):
+    call_id: UUID
+    failure_type: str
+    root_cause: Optional[str] = None
+    confidence: Optional[float] = None
+
+
+class FailureResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    call_id: UUID
+    failure_type: str
+    root_cause: Optional[str] = None
+    confidence: Optional[float] = None
+    created_at: datetime
+    root_causes: List[RootCauseResponse] = Field(default_factory=list)
+    digital_twins: List[DigitalTwinResponse] = Field(default_factory=list)
+
+
+class AnalyzeRequest(BaseModel):
+    call_id: UUID
+
+
+class AnalyzeResponse(BaseModel):
+    status: str
+    task_id: Optional[str] = None
+    call_id: UUID
+    failure_id: Optional[UUID] = None
+    message: str
