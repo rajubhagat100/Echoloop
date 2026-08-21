@@ -26,17 +26,20 @@ def test_full_pipeline_mock(monkeypatch):
     
 def test_successful_conversation_mock(monkeypatch):
     from app.llm.mock import MockProvider
+    from app.llm.base import GenerationResult, ProviderMetadata
     
     class SuccessMockProvider(MockProvider):
         def generate_structured(self, prompt, schema):
             if schema.__name__ == "FailureAnalysis":
-                return schema(
+                val = schema(
                     failed=False,
                     failure_type="UNKNOWN",
                     description="Success",
                     evidence=[],
                     confidence=1.0
                 )
+                meta = ProviderMetadata(model="mock-model", duration_ms=5, retry_count=0)
+                return GenerationResult(value=val, metadata=meta)
             return super().generate_structured(prompt, schema)
 
     monkeypatch.setattr("app.main.get_provider", lambda *args, **kwargs: SuccessMockProvider())

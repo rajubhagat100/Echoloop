@@ -13,7 +13,12 @@ def run_pipeline(input_data: Dict[str, Any]) -> EchoLoopResult:
     
     # Initialize provider
     try:
-        api_key = config.GOOGLE_API_KEY if config.LLM_PROVIDER == "google" else config.OPENAI_API_KEY
+        if config.LLM_PROVIDER == "google":
+            api_key = config.GOOGLE_API_KEY
+        elif config.LLM_PROVIDER == "groq":
+            api_key = config.GROQ_API_KEY
+        else:
+            api_key = config.OPENAI_API_KEY
         provider = get_provider(config.LLM_PROVIDER, config.GENERATOR_MODEL, api_key)
         graph = build_graph(provider)
     except Exception as e:
@@ -50,7 +55,8 @@ def run_pipeline(input_data: Dict[str, Any]) -> EchoLoopResult:
         "root_cause_analysis": None,
         "digital_twin": None,
         "adversarial_scenario": None,
-        "error": None
+        "error": None,
+        "retry_count": 0
     }
     
     try:
@@ -62,7 +68,7 @@ def run_pipeline(input_data: Dict[str, Any]) -> EchoLoopResult:
     duration_ms = int((time.time() - start_time) * 1000)
     
     # Fetch mock metrics (could be extracted from provider in a real implementation)
-    retry_count = 0 
+    retry_count = final_state.get("retry_count", 0) 
     
     status = "completed"
     if final_state.get("error"):

@@ -27,7 +27,10 @@ def create_root_cause_node(provider: LLMProvider):
         
         try:
             result = provider.generate_structured(prompt, RootCauseAnalysis)
-            return {"root_cause_analysis": result}
+            return {
+                "root_cause_analysis": result.value,
+                "retry_count": result.metadata.retry_count
+            }
         except Exception as e:
             return {"error": f"RootCauseAnalysis Node Error: {str(e)}"}
             

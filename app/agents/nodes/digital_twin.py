@@ -30,7 +30,10 @@ def create_digital_twin_node(provider: LLMProvider):
         
         try:
             result = provider.generate_structured(prompt, DigitalTwin)
-            return {"digital_twin": result}
+            return {
+                "digital_twin": result.value,
+                "retry_count": result.metadata.retry_count
+            }
         except Exception as e:
             return {"error": f"DigitalTwin Node Error: {str(e)}"}
             

@@ -30,12 +30,16 @@ def create_scenario_generator_node(provider: LLMProvider):
         
         try:
             result = provider.generate_structured(prompt, AdversarialScenario)
+            scenario = result.value
             # Ensure scenario ID is populated
-            if not result.scenario_id or result.scenario_id == "mock_scenario_1":
+            if not scenario.scenario_id or scenario.scenario_id == "mock_scenario_1":
                  pass # keep mock if it is mock
             else:
                  pass # could assign uuid if needed, but Pydantic handles it
-            return {"adversarial_scenario": result}
+            return {
+                "adversarial_scenario": scenario,
+                "retry_count": result.metadata.retry_count
+            }
         except Exception as e:
             return {"error": f"AdversarialScenario Node Error: {str(e)}"}
             

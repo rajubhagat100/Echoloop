@@ -1,4 +1,5 @@
-from typing import TypedDict, Optional, Any
+from typing import TypedDict, Optional, Any, Annotated
+import operator
 from app.schemas.conversation import ConversationInput
 from app.schemas.failure import FailureAnalysis
 from app.schemas.root_cause import RootCauseAnalysis
@@ -12,3 +13,4 @@ class EchoLoopState(TypedDict):
     digital_twin: Optional[DigitalTwin]
     adversarial_scenario: Optional[AdversarialScenario]
     error: Optional[str]
+    retry_count: Annotated[int, operator.add]

@@ -21,7 +21,10 @@ def create_analyzer_node(provider: LLMProvider):
         
         try:
             result = provider.generate_structured(prompt, FailureAnalysis)
-            return {"failure_analysis": result}
+            return {
+                "failure_analysis": result.value,
+                "retry_count": result.metadata.retry_count
+            }
         except Exception as e:
             return {"error": f"FailureAnalysis Node Error: {str(e)}"}
             

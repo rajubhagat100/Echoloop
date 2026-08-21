@@ -9,7 +9,8 @@ from langchain_openai import ChatOpenAI
 from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic.v1.error_wrappers import ValidationError as PydanticV1ValidationError
 
-from .base import LLMProvider, LLMProviderError
+from .base import LLMProvider, LLMProviderError, GenerationResult, ProviderMetadata, TextGenerationResult
+import time
 
 T = TypeVar('T', bound=BaseModel)
 logger = logging.getLogger(__name__)
@@ -34,13 +35,16 @@ class LangChainProvider(LLMProvider):
         wait=wait_exponential(multiplier=1, min=2, max=10),
         reraise=True
     )
-    def generate_structured(self, prompt: str, schema: Type[T]) -> T:
+    def generate_structured(self, prompt: str, schema: Type[T]) -> GenerationResult[T]:
+        start = time.time()
         try:
             structured_llm = self.llm.with_structured_output(schema)
             result = structured_llm.invoke([HumanMessage(content=prompt)])
             if not isinstance(result, schema):
                 raise ValueError("Structured output did not match expected schema.")
-            return result
+            duration = int((time.time() - start) * 1000)
+            meta = ProviderMetadata(model=self.model_name, duration_ms=duration, retry_count=0) # simplified for LangChainProvider
+            return GenerationResult(value=result, metadata=meta)
         except Exception as e:
             logger.warning(f"Error in generate_structured (will retry if attempts remain): {str(e)}")
             raise
@@ -50,10 +54,13 @@ class LangChainProvider(LLMProvider):
         wait=wait_exponential(multiplier=1, min=2, max=10),
         reraise=True
     )
-    def generate_text(self, prompt: str) -> str:
+    def generate_text(self, prompt: str) -> TextGenerationResult:
+        start = time.time()
         try:
             result = self.llm.invoke([HumanMessage(content=prompt)])
-            return result.content
+            duration = int((time.time() - start) * 1000)
+            meta = ProviderMetadata(model=self.model_name, duration_ms=duration, retry_count=0)
+            return TextGenerationResult(value=result.content, metadata=meta)
         except Exception as e:
             logger.warning(f"Error in generate_text (will retry if attempts remain): {str(e)}")
             raise
@@ -62,4 +69,7 @@ def get_provider(provider_name: str, model_name: str, api_key: str = None) -> LL
     if provider_name.lower() == "mock":
         from .mock import MockProvider
         return MockProvider()
+    elif provider_name.lower() == "groq":
+        from .groq import GroqProvider
+        return GroqProvider(model_name, api_key)
     return LangChainProvider(provider_name, model_name, api_key)
