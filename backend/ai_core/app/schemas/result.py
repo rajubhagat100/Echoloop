@@ -5,10 +5,12 @@ from .root_cause import RootCauseAnalysis
 from .digital_twin import DigitalTwin
 from .scenario import AdversarialScenario
 
+
 class PipelineMetadata(BaseModel):
     model: str
     duration_ms: int
     retry_count: int
+
 
 class EchoLoopResult(BaseModel):
     status: Literal["completed", "failed", "partial"] = Field(description="Status of the pipeline execution.")

@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 T = TypeVar('T', bound=BaseModel)
 
+
 class ProviderMetadata(BaseModel):
     model: str
     duration_ms: int
@@ -17,6 +18,7 @@ class TextGenerationResult(BaseModel):
     value: str
     metadata: ProviderMetadata
 
+
 class LLMProvider(ABC):
     @abstractmethod
     def generate_structured(self, prompt: str, schema: Type[T]) -> GenerationResult[T]:
@@ -27,6 +29,7 @@ class LLMProvider(ABC):
     def generate_text(self, prompt: str) -> TextGenerationResult:
         """Generates plain text output."""
         pass
+
 
 class LLMProviderError(Exception):
     """Exception raised when the LLM provider fails completely after retries."""

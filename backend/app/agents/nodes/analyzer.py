@@ -1,0 +1,32 @@
+import json
+from app.agents.state import EchoLoopState
+from app.schemas.failure import FailureAnalysis
+from app.llm.base import LLMProvider
+
+
+def create_analyzer_node(provider: LLMProvider):
+    def analyze_conversation(state: EchoLoopState) -> EchoLoopState:
+        input_data = state["input"]
+        prompt = f"""
+        Analyze the following conversation to determine if it failed.
+        
+        Transcript:
+        {input_data.transcript}
+        
+        Expected Outcome: {input_data.expected_outcome or 'Unknown'}
+        Actual Outcome: {input_data.actual_outcome or 'Unknown'}
+        
+        Determine if the conversation failed, categorize the failure, provide a description,
+        extract evidence snippets, and provide a confidence score.
+        """
+        
+        try:
+            result = provider.generate_structured(prompt, FailureAnalysis)
+            return {
+                "failure_analysis": result,
+                "retry_count": 0
+            }
+        except Exception as e:
+            return {"error": f"FailureAnalysis Node Error: {str(e)}"}
+            
+    return analyze_conversation

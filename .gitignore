@@ -1,6 +1,29 @@
-.env
-*.env
-backend/.env
+# Python
 __pycache__/
+*.py[cod]
 *.pyc
 .pytest_cache/
+.Python
+venv/
+env/
+.venv/
+
+# Environment / secrets
+.env
+.env.local
+
+# Docker
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Node (for Raju's frontend later)
+node_modules/
+dist/
+build/

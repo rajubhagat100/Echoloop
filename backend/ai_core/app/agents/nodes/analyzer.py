@@ -3,6 +3,7 @@ from ai_core.app.agents.state import EchoLoopState
 from ai_core.app.schemas.failure import FailureAnalysis
 from ai_core.app.llm.base import LLMProvider
 
+
 def create_analyzer_node(provider: LLMProvider):
     def analyze_conversation(state: EchoLoopState) -> EchoLoopState:
         input_data = state["input"]

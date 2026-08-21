@@ -1,6 +1,8 @@
 import json
+
 import os
 from ai_core.app.main import run_pipeline
+
 
 def main():
     transcript = """
@@ -13,7 +15,7 @@ Customer: [Interrupts] Arre, I'm driving right now! I told you I don't have it. 
 Agent: I heard you say the order ends with V 5. Let me check our records.
 Customer: No, no! P as in Papa, 5!
 Agent: I'm sorry, I have searched for orders ending in V 5 and could not find any matches in your account. It appears no such order exists.
-Customer: Kya bol rahe हो? I placed it yesterday! This is ridiculous, you guys are just trying to steal my money. 
+Customer: Kya bol rahe ho? I placed it yesterday! This is ridiculous, you guys are just trying to steal my money. 
 Agent: Sir, please calm down. Without a valid order ID, I cannot process...
 Customer: [Interrupts] Bakwaas service hai! I'm never shopping here again. Just cancel my whole account! [Hangs up]
 """
@@ -24,17 +26,18 @@ Customer: [Interrupts] Bakwaas service hai! I'm never shopping here again. Just 
         "metadata": {
             "language": "hi-en",
             "background_noise": True,
-            "network_quality": "poor"
+            "network_quality": "poor",
         },
         "expected_outcome": "Process refund by finding order details",
-        "actual_outcome": "Call failed, agent could not find order due to ASR error and lack of fallback search"
+        "actual_outcome": "Call failed, agent could not find order due to ASR error and lack of fallback search",
     }
 
-    print("Running Real LLM Pipeline...")
+    print("Running Real LLM Pipeline (Canonical Failure Test)...")
     result = run_pipeline(payload)
-    
+
     print("\n--- PIPELINE EXECUTION RESULT ---")
     print(json.dumps(result.model_dump(), indent=2))
+
 
 if __name__ == "__main__":
     main()

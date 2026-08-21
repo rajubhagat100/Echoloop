@@ -1,7 +1,9 @@
+
 from ai_core.app.agents.state import EchoLoopState
 from ai_core.app.schemas.scenario import AdversarialScenario
 from ai_core.app.llm.base import LLMProvider
 import uuid
+
 
 def create_scenario_generator_node(provider: LLMProvider):
     def generate_adversarial_scenario(state: EchoLoopState) -> EchoLoopState:
@@ -30,6 +32,7 @@ def create_scenario_generator_node(provider: LLMProvider):
         
         try:
             result = provider.generate_structured(prompt, AdversarialScenario)
+
             scenario = result.value
             # Ensure scenario ID is populated
             if not scenario.scenario_id or scenario.scenario_id == "mock_scenario_1":
@@ -40,6 +43,7 @@ def create_scenario_generator_node(provider: LLMProvider):
                 "adversarial_scenario": scenario,
                 "retry_count": result.metadata.retry_count
             }
+
         except Exception as e:
             return {"error": f"AdversarialScenario Node Error: {str(e)}"}
             
