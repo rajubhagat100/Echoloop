@@ -19,12 +19,17 @@ def get(url: str) -> dict:
 
 
 def run_verification():
-    print("\n--- Verifying Live EchoLoop API Endpoints ---")
+    print("\n--- Verifying Live EchoLoop API Endpoints & Graceful Degradation ---")
 
-    # 1. Health
+    # 1. Health & Dependency Health Check
     health = get("http://127.0.0.1:8000/health")
     print(f"[OK] GET /health -> {health}")
     assert health["status"] == "ok"
+
+    dep_health = get("http://127.0.0.1:8000/health/dependencies")
+    print(f"[OK] GET /health/dependencies -> {dep_health}")
+    assert dep_health["database"] == "ok"
+    assert dep_health["redis"] == "ok"
 
     # 2. Calls
     call = post(
@@ -49,14 +54,15 @@ def run_verification():
     print(f"[OK] POST /analyze -> Status: {analysis['status']}, Failure ID: {failure_id}")
     assert analysis["status"] == "enqueued"
 
-    # 4. Failures
+    # 4. Failures & Status
     failures = get("http://127.0.0.1:8000/failures")
     print(f"[OK] GET /failures -> Total count: {len(failures)}")
     assert len(failures) >= 1
 
     failure = get(f"http://127.0.0.1:8000/failures/{failure_id}")
-    print(f"[OK] GET /failures/{failure_id} -> Type: {failure['failure_type']}, Root causes: {len(failure['root_causes'])}, Digital twins: {len(failure['digital_twins'])}")
+    print(f"[OK] GET /failures/{failure_id} -> Type: {failure['failure_type']}, Status: {failure.get('status')}")
     assert failure["id"] == failure_id
+    assert "status" in failure
 
     # 5. Tests
     test_case = post(

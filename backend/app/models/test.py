@@ -25,7 +25,8 @@ class TestRun(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     test_case_id = Column(UUID(as_uuid=True), ForeignKey("test_cases.id", ondelete="CASCADE"), nullable=False)
-    status = Column(String(50), nullable=False, default="pending")  # pending, running, completed, failed
+    # Status: pending, processing, completed, failed, needs_human_review
+    status = Column(String(50), nullable=False, default="pending")
     result = Column(JSON, nullable=True, default=dict)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
@@ -43,6 +44,8 @@ class Evaluation(Base):
     failure_detected = Column(Boolean, nullable=False, default=False)
     human_review_required = Column(Boolean, nullable=False, default=False)
     reason = Column(Text, nullable=True)
+    # Status: pending, processing, completed, failed, needs_human_review
+    status = Column(String(50), nullable=False, default="completed")
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     test_run = relationship("TestRun", back_populates="evaluations")

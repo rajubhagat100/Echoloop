@@ -12,7 +12,7 @@ from app.schemas.test import (
     TestRunTriggerRequest,
     TestRunTriggerResponse,
 )
-from app.workers.queue import enqueue_job, TEST_RUN_QUEUE
+from app.workers.queue import enqueue_job, TEST_RUN_QUEUE, QueueUnavailableError
 
 router = APIRouter(tags=["Tests"])
 
@@ -62,13 +62,23 @@ def trigger_test_run(payload: TestRunTriggerRequest, db: Session = Depends(get_d
     db.commit()
     db.refresh(test_run)
 
-    # Enqueue to Redis for background evaluation worker
+    # Enqueue to Redis for background evaluation worker with graceful degradation
     job_payload = {
         "test_run_id": str(test_run.id),
         "test_case_id": str(test_case.id),
         "scenario_id": str(test_case.scenario_id) if test_case.scenario_id else None,
     }
-    task_id = enqueue_job(TEST_RUN_QUEUE, job_payload)
+
+    try:
+        task_id = enqueue_job(TEST_RUN_QUEUE, job_payload, raise_on_error=True)
+    except QueueUnavailableError as e:
+        test_run.status = "needs_human_review"
+        test_run.result = {"error": "Background queue unavailable during trigger"}
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Background queue service is currently unavailable. Test run flagged for manual evaluation.",
+        ) from e
 
     return TestRunTriggerResponse(
         status="enqueued",

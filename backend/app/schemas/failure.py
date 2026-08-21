@@ -37,6 +37,7 @@ class FailureCreate(BaseModel):
     failure_type: str
     root_cause: Optional[str] = None
     confidence: Optional[float] = None
+    status: str = "completed"
 
 
 class FailureResponse(BaseModel):
@@ -47,6 +48,7 @@ class FailureResponse(BaseModel):
     failure_type: str
     root_cause: Optional[str] = None
     confidence: Optional[float] = None
+    status: str = "completed"
     created_at: datetime
     root_causes: List[RootCauseResponse] = Field(default_factory=list)
     digital_twins: List[DigitalTwinResponse] = Field(default_factory=list)

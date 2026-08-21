@@ -15,6 +15,8 @@ class Failure(Base):
     failure_type = Column(String(100), nullable=False)
     root_cause = Column(Text, nullable=True)
     confidence = Column(Float, nullable=True)
+    # Status: pending, processing, completed, failed, needs_human_review
+    status = Column(String(50), nullable=False, default="completed")
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     call = relationship("Call", back_populates="failures")

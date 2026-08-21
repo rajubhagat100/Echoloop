@@ -5,7 +5,7 @@ from app.database.connection import get_db
 from app.models.call import Call
 from app.models.failure import Failure, RootCause, DigitalTwin
 from app.schemas.failure import AnalyzeRequest, AnalyzeResponse
-from app.workers.queue import enqueue_job, ANALYSIS_QUEUE
+from app.workers.queue import enqueue_job, ANALYSIS_QUEUE, QueueUnavailableError
 
 router = APIRouter(tags=["Analysis"])
 
@@ -14,8 +14,9 @@ router = APIRouter(tags=["Analysis"])
 def analyze_call(payload: AnalyzeRequest, db: Session = Depends(get_db)):
     """Trigger root-cause and digital twin analysis for a failed voice call.
 
-    Creates an initial placeholder failure record and enqueues the job to Redis
-    for Ram's LangGraph agent / background worker pipeline.
+    Creates an initial placeholder failure record and enqueues the job to Redis.
+    If Redis queue is unreachable, gracefully registers the failure in
+    'needs_human_review' state and returns an explicit 503 Service Unavailable.
     """
     call = db.query(Call).filter(Call.id == payload.call_id).first()
     if not call:
@@ -32,6 +33,7 @@ def analyze_call(payload: AnalyzeRequest, db: Session = Depends(get_db)):
             failure_type="ASR_ERROR",
             root_cause="Acoustic distortion during user intent confirmation segment",
             confidence=0.87,
+            status="pending",
         )
         db.add(failure)
         db.flush()
@@ -62,14 +64,25 @@ def analyze_call(payload: AnalyzeRequest, db: Session = Depends(get_db)):
         db.commit()
         db.refresh(failure)
 
-    # Enqueue background job to Redis
+    # Enqueue background job to Redis with graceful degradation
     job_payload = {
         "call_id": str(call.id),
         "failure_id": str(failure.id),
         "transcript": call.transcript,
         "audio_url": call.audio_url,
     }
-    task_id = enqueue_job(ANALYSIS_QUEUE, job_payload)
+
+    try:
+        task_id = enqueue_job(ANALYSIS_QUEUE, job_payload, raise_on_error=True)
+    except QueueUnavailableError as e:
+        # Graceful degradation at the API layer
+        failure.status = "needs_human_review"
+        failure.root_cause = "Queue service unavailable during trigger - flagged for human review"
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Background queue service is currently unavailable. Failure record flagged for human review.",
+        ) from e
 
     return AnalyzeResponse(
         status="enqueued",

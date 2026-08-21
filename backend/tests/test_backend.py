@@ -1,5 +1,8 @@
 import unittest
 import uuid
+from unittest.mock import patch
+from fastapi import HTTPException
+
 from app.database.connection import SessionLocal
 from app.models.call import Call
 from app.models.failure import Failure, RootCause, DigitalTwin
@@ -21,7 +24,9 @@ from app.api.failures import get_failures, get_failure
 from app.api.tests import create_test_case, list_test_cases, trigger_test_run
 from app.api.evaluations import get_evaluation
 from app.workers.worker import process_analysis_job, process_test_run_job
-from app.workers.queue import enqueue_job, dequeue_job
+from app.workers.queue import enqueue_job, dequeue_job, QueueUnavailableError
+from app.workers.retry import execute_with_retry
+from app.main import check_dependencies
 
 
 class TestEchoLoopBackend(unittest.TestCase):
@@ -82,7 +87,7 @@ class TestEchoLoopBackend(unittest.TestCase):
             regression_test={"test_id": "test_123"},
         )
         front_dict = front_resp.model_dump()
-        self.assertIn("status", front_dict)
+        self.assertEqual(front_dict["status"], "completed")
         self.assertIn("failure", front_dict)
         self.assertIn("root_cause", front_dict)
         self.assertIn("evaluation", front_dict)
@@ -105,9 +110,8 @@ class TestEchoLoopBackend(unittest.TestCase):
         self.assertEqual(fetched_call.id, created_call.id)
         self.assertEqual(fetched_call.call_metadata, {"caller_tier": "gold", "customer_id": "cust_9988"})
 
-    def test_03_analysis_and_failures_api(self):
-        """Test POST /analyze, GET /failures, and GET /failures/{id}."""
-        # Create a call first
+    def test_03_analysis_and_failures_api_and_status(self):
+        """Test POST /analyze, GET /failures, and GET /failures/{id} with status field."""
         call = Call(
             transcript="User: I want to cancel my ticket. Agent: Goodbye.",
             audio_url="https://echoloop.storage/calls/premature_hangup.mp3",
@@ -124,20 +128,16 @@ class TestEchoLoopBackend(unittest.TestCase):
         self.assertEqual(analysis_resp.status, "enqueued")
         self.assertIsNotNone(analysis_resp.failure_id)
 
-        # Fetch failures list
-        failures = get_failures(db=self.db)
-        self.assertGreater(len(failures), 0)
-
-        # Fetch specific failure
+        # Fetch failure and verify status field
         failure = get_failure(analysis_resp.failure_id, db=self.db)
         self.assertEqual(failure.id, analysis_resp.failure_id)
         self.assertEqual(failure.call_id, call.id)
+        self.assertIn(failure.status, ["pending", "processing", "completed", "needs_human_review"])
         self.assertGreater(len(failure.root_causes), 0)
         self.assertGreater(len(failure.digital_twins), 0)
 
     def test_04_tests_and_evaluations_api(self):
-        """Test POST /tests, GET /tests, POST /tests/run, and GET /evaluations/{id}."""
-        # Create test case
+        """Test POST /tests, GET /tests, POST /tests/run, and GET /evaluations/{id} with status."""
         test_in = TestCaseCreate(
             name="Acoustic Noise Resilience Test",
             expected_result={"max_turns": 4, "intent_preserved": True},
@@ -145,10 +145,6 @@ class TestEchoLoopBackend(unittest.TestCase):
         created_test = create_test_case(test_in, db=self.db)
         self.assertIsNotNone(created_test.id)
         self.assertEqual(created_test.name, "Acoustic Noise Resilience Test")
-
-        # List tests
-        tests_list = list_test_cases(db=self.db)
-        self.assertGreater(len(tests_list), 0)
 
         # Trigger test run
         run_trigger = TestRunTriggerRequest(test_case_id=created_test.id)
@@ -161,32 +157,144 @@ class TestEchoLoopBackend(unittest.TestCase):
         self.assertIsNotNone(processed_run)
         self.assertEqual(processed_run.status, "completed")
 
-        # Fetch evaluation created by the worker
+        # Fetch evaluation created by the worker and verify status
         eval_record = self.db.query(Evaluation).filter(Evaluation.test_run_id == run_resp.test_run_id).first()
         self.assertIsNotNone(eval_record)
+        self.assertEqual(eval_record.status, "completed")
         fetched_eval = get_evaluation(eval_record.id, db=self.db)
         self.assertEqual(fetched_eval.id, eval_record.id)
+        self.assertEqual(fetched_eval.status, "completed")
         self.assertGreater(fetched_eval.score, 0.0)
 
-    def test_05_redis_queue_and_worker(self):
-        """Test queue enqueueing and worker processing."""
+    def test_05_retry_logic_and_degradation(self):
+        """Test generic retry logic: transient retry success and exhausted retry fallback."""
+        attempt_count = 0
+
+        def flaky_func():
+            nonlocal attempt_count
+            attempt_count += 1
+            if attempt_count < 3:
+                raise ConnectionResetError("Temporary network reset")
+            return "recovered_value"
+
+        # 1. Transient recovery
+        res = execute_with_retry("FlakyOp", flaky_func, max_retries=3, initial_delay=0.01)
+        self.assertEqual(res, "recovered_value")
+        self.assertEqual(attempt_count, 3)
+
+        # 2. Exhausted retries triggering callback
+        failed_attempts = 0
+        callback_invoked = False
+
+        def always_fail():
+            nonlocal failed_attempts
+            failed_attempts += 1
+            raise TimeoutError("Downstream service timed out")
+
+        def on_fail(exc, retries):
+            nonlocal callback_invoked
+            callback_invoked = True
+            self.assertEqual(retries, 3)
+
+        res2 = execute_with_retry(
+            "FailingOp",
+            always_fail,
+            max_retries=3,
+            initial_delay=0.01,
+            on_failure_callback=on_fail,
+        )
+        self.assertIsNone(res2)
+        self.assertEqual(failed_attempts, 3)
+        self.assertTrue(callback_invoked)
+
+    def test_06_worker_graceful_degradation_on_failure(self):
+        """Test worker transitioning status to 'needs_human_review' when downstream calls fail."""
+        # 1. Analysis failure degradation
         call = Call(
-            transcript="User: Reschedule flight to tomorrow.",
-            audio_url="https://echoloop.storage/calls/reschedule.mp3",
+            transcript="User: I cannot hear anything. Agent: Hello?",
+            audio_url="https://echoloop.storage/calls/silent_failure.mp3",
             events=[],
-            call_metadata={"type": "travel_booking"},
+            call_metadata={"type": "audio_issue"},
         )
         self.db.add(call)
         self.db.commit()
         self.db.refresh(call)
 
-        job_id = enqueue_job("echoloop:test_temp_queue", {"call_id": str(call.id), "action": "test"})
-        self.assertIsNotNone(job_id)
+        def failing_ai_analyzer(_call):
+            raise RuntimeError("Ram's LangGraph model API unreachable / 503")
 
-        # Process analysis job directly
-        failure = process_analysis_job({"call_id": str(call.id)})
-        self.assertIsNotNone(failure)
-        self.assertEqual(failure.call_id, call.id)
+        degraded_failure = process_analysis_job(
+            {"call_id": str(call.id)},
+            ai_analyzer_fn=failing_ai_analyzer,
+            retry_delay=0.01,
+        )
+        self.assertIsNotNone(degraded_failure)
+        self.assertEqual(degraded_failure.status, "needs_human_review")
+        self.assertIn("Analysis pipeline failed", degraded_failure.root_cause)
+
+        # 2. Test run evaluation failure degradation
+        test_case = TestCase(name="Failing Test Case", expected_result={})
+        self.db.add(test_case)
+        self.db.commit()
+        self.db.refresh(test_case)
+
+        test_run = TestRun(test_case_id=test_case.id, status="pending")
+        self.db.add(test_run)
+        self.db.commit()
+        self.db.refresh(test_run)
+
+        def failing_evaluator(_tc):
+            raise ConnectionError("Raiyan's evaluation judge model timed out")
+
+        degraded_run = process_test_run_job(
+            {"test_run_id": str(test_run.id)},
+            evaluator_fn=failing_evaluator,
+            retry_delay=0.01,
+        )
+        self.assertIsNotNone(degraded_run)
+        self.assertEqual(degraded_run.status, "needs_human_review")
+
+        # Verify evaluation record created with needs_human_review
+        degraded_eval = self.db.query(Evaluation).filter(Evaluation.test_run_id == test_run.id).first()
+        self.assertIsNotNone(degraded_eval)
+        self.assertEqual(degraded_eval.status, "needs_human_review")
+        self.assertTrue(degraded_eval.human_review_required)
+        self.assertIn("Human Review Required", degraded_eval.reason)
+
+    def test_07_api_error_handling_and_dependencies_health(self):
+        """Test API 503 error handling when Redis fails and GET /health/dependencies."""
+        # 1. Dependency check returns status ok when live
+        resp = check_dependencies()
+        import json
+        data = json.loads(resp.body.decode("utf-8"))
+        self.assertIn("database", data)
+        self.assertIn("redis", data)
+        self.assertIn(data["status"], ["ok", "degraded"])
+
+        # 2. API graceful 503 when Redis is unavailable
+        call = Call(
+            transcript="Test call for redis failure.",
+            call_metadata={},
+        )
+        self.db.add(call)
+        self.db.commit()
+        self.db.refresh(call)
+
+        with patch("app.api.analysis.enqueue_job", side_effect=QueueUnavailableError("Redis down")):
+            with self.assertRaises(HTTPException) as cm:
+                analyze_call(AnalyzeRequest(call_id=call.id), db=self.db)
+            self.assertEqual(cm.exception.status_code, 503)
+
+        # 3. Test run trigger 503 when Redis is unavailable
+        test_case = TestCase(name="Test Case For Redis Failure", expected_result={})
+        self.db.add(test_case)
+        self.db.commit()
+        self.db.refresh(test_case)
+
+        with patch("app.api.tests.enqueue_job", side_effect=QueueUnavailableError("Redis down")):
+            with self.assertRaises(HTTPException) as cm:
+                trigger_test_run(TestRunTriggerRequest(test_case_id=test_case.id), db=self.db)
+            self.assertEqual(cm.exception.status_code, 503)
 
 
 if __name__ == "__main__":

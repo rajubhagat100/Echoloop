@@ -11,6 +11,7 @@ class EvaluationCreate(BaseModel):
     failure_detected: bool = False
     human_review_required: bool = False
     reason: Optional[str] = None
+    status: str = "completed"
 
 
 class EvaluationResponse(BaseModel):
@@ -23,4 +24,5 @@ class EvaluationResponse(BaseModel):
     failure_detected: bool = False
     human_review_required: bool = False
     reason: Optional[str] = None
+    status: str = "completed"
     created_at: datetime
