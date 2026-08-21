@@ -10,6 +10,7 @@ from app.models.failure import Failure, RootCause, DigitalTwin
 from app.models.test import TestCase, TestRun, Evaluation
 from app.workers.queue import dequeue_job, ANALYSIS_QUEUE, TEST_RUN_QUEUE
 from app.workers.retry import execute_with_retry
+from app.agents.pipeline import run_pipeline
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("echoloop.worker")
@@ -22,7 +23,7 @@ def process_analysis_job(
 ) -> Optional[Failure]:
     """Process an analysis job from the queue with retry logic.
 
-    Scaffold for Ram's LangGraph root-cause analysis agent.
+    Wires Ram's LangGraph root-cause analysis agent to the backend queue.
     If downstream analysis fails after 3 retries, marks the Failure status
     as 'needs_human_review'.
     """
@@ -55,31 +56,49 @@ def process_analysis_job(
             db.commit()
             db.refresh(failure)
 
-        # Define the analysis execution block (pluggable for Ram's agent)
+        # Define the analysis execution block (invoking Ram's agent pipeline)
         def _perform_analysis() -> Dict[str, Any]:
             if ai_analyzer_fn:
                 return ai_analyzer_fn(call)
 
-            # Default production-scaffold analysis logic
+            # Invoke Ram's LangGraph Agent Pipeline
+            agent_input = {
+                "call_id": str(call.id),
+                "transcript": call.transcript or "Customer: Support request Agent: Hello?",
+                "audio_url": call.audio_url,
+                "metadata": call.call_metadata or {},
+                "events": call.events or [],
+            }
+            result = run_pipeline(agent_input)
+            if result.status == "failed" and result.error:
+                raise RuntimeError(f"Agent pipeline execution error: {result.error}")
+
+            fa = result.failure_analysis
+            rc = result.root_cause_analysis
+            dt = result.digital_twin
+            sc = result.adversarial_scenario
+
+            f_type = fa.failure_type.value if (fa and hasattr(fa.failure_type, 'value')) else (fa.failure_type if fa else "ASR_ERROR")
+            r_cause = rc.root_cause if rc else "Acoustic distortion during user intent confirmation segment"
+            confidence_val = fa.confidence if fa else 0.87
+
             return {
-                "failure_type": payload.get("failure_type", "ASR_ERROR"),
-                "root_cause": payload.get(
-                    "root_cause",
-                    "Acoustic distortion during user intent confirmation segment",
-                ),
-                "confidence": payload.get("confidence", 0.87),
-                "root_cause_description": "Audio clipping in 00:12-00:15 causing intent misclassification in NLU layer",
+                "failure_type": f_type,
+                "root_cause": r_cause,
+                "confidence": confidence_val,
+                "root_cause_description": r_cause,
                 "root_cause_details": {
-                    "audio_segment": "00:12-00:15",
-                    "detected_phonemes": ["k", "æ", "t"],
-                    "expected": "contact",
+                    "causal_chain": rc.causal_chain if rc else ["Acoustic noise spike", "Phoneme dropout"],
+                    "contributing_factors": rc.contributing_factors if rc else [],
                 },
-                "scenario": {
-                    "initial_prompt": "I need to speak to support",
-                    "interruption_point_ms": 12400,
-                    "simulated_noise_db": 14.5,
-                    "expected_route": "escalation_tier_1",
-                },
+                "scenario": dt.model_dump() if dt else (
+                    sc.model_dump() if sc else {
+                        "initial_prompt": "I need to speak to support",
+                        "interruption_point_ms": 12400,
+                        "simulated_noise_db": 14.5,
+                        "expected_route": "escalation_tier_1",
+                    }
+                ),
             }
 
         def _on_analysis_failure(exc: Exception, attempts: int):
@@ -256,7 +275,7 @@ def process_test_run_job(
 
 def start_worker(stop_after_empty_seconds: Optional[int] = None):
     """Starts the background worker polling Redis queues."""
-    logger.info("Starting EchoLoop background worker with graceful degradation & retry support...")
+    logger.info("Starting EchoLoop background worker with LangGraph agent & retry support...")
     idle_time = 0
     while True:
         try:

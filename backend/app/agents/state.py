@@ -5,6 +5,7 @@ from app.schemas.root_cause import RootCauseAnalysis
 from app.schemas.digital_twin import DigitalTwin
 from app.schemas.scenario import AdversarialScenario
 
+
 class EchoLoopState(TypedDict):
     input: ConversationInput
     failure_analysis: Optional[FailureAnalysis]

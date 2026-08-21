@@ -7,5 +7,5 @@ __all__ = [
     "create_analyzer_node",
     "create_root_cause_node",
     "create_digital_twin_node",
-    "create_scenario_generator_node"
+    "create_scenario_generator_node",
 ]

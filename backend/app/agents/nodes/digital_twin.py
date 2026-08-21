@@ -2,6 +2,7 @@ from app.agents.state import EchoLoopState
 from app.schemas.digital_twin import DigitalTwin
 from app.llm.base import LLMProvider
 
+
 def create_digital_twin_node(provider: LLMProvider):
     def generate_digital_twin(state: EchoLoopState) -> EchoLoopState:
         if state.get("error"):

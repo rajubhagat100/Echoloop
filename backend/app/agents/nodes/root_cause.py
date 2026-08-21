@@ -2,6 +2,7 @@ from app.agents.state import EchoLoopState
 from app.schemas.root_cause import RootCauseAnalysis
 from app.llm.base import LLMProvider
 
+
 def create_root_cause_node(provider: LLMProvider):
     def detect_root_cause(state: EchoLoopState) -> EchoLoopState:
         if state.get("error"):

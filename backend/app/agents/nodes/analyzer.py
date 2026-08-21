@@ -3,6 +3,7 @@ from app.agents.state import EchoLoopState
 from app.schemas.failure import FailureAnalysis
 from app.llm.base import LLMProvider
 
+
 def create_analyzer_node(provider: LLMProvider):
     def analyze_conversation(state: EchoLoopState) -> EchoLoopState:
         input_data = state["input"]

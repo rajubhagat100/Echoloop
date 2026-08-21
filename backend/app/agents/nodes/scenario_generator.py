@@ -1,7 +1,7 @@
 from app.agents.state import EchoLoopState
 from app.schemas.scenario import AdversarialScenario
 from app.llm.base import LLMProvider
-import uuid
+
 
 def create_scenario_generator_node(provider: LLMProvider):
     def generate_adversarial_scenario(state: EchoLoopState) -> EchoLoopState:
@@ -30,11 +30,6 @@ def create_scenario_generator_node(provider: LLMProvider):
         
         try:
             result = provider.generate_structured(prompt, AdversarialScenario)
-            # Ensure scenario ID is populated
-            if not result.scenario_id or result.scenario_id == "mock_scenario_1":
-                 pass # keep mock if it is mock
-            else:
-                 pass # could assign uuid if needed, but Pydantic handles it
             return {"adversarial_scenario": result}
         except Exception as e:
             return {"error": f"AdversarialScenario Node Error: {str(e)}"}
