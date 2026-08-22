@@ -1,6 +1,4 @@
 import { create } from "zustand";
-import { useState, useEffect } from "react";
-import { mockDb } from "../services/mockDb";
 
 // Global UI states managed by Zustand
 interface UIState {
@@ -16,7 +14,7 @@ interface UIState {
   toggleModelBFailure: () => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
   setCommandPaletteOpen: (open: boolean) => void;
-  openReviewDrawer: (callId: string, evalId: string) => void;
+  openReviewDrawer: (callId: string, evalId?: string) => void;
   closeReviewDrawer: () => void;
   addToast: (type: "info" | "success" | "warning" | "error", message: string) => void;
   removeToast: (id: string) => void;
@@ -34,17 +32,9 @@ export const useStore = create<UIState>((set) => ({
   toggleNetworkFailure: () => set((state) => {
     const nextVal = !state.isNetworkDown;
     if (nextVal) {
-      mockDb.addNotification("error", "API Network Outage Simulation activated.");
-      mockDb.setSystemHealth("Degraded", [
-        { name: "Model A (Scenario Gen)", status: "Operational" },
-        { name: "Voice Agent Generator", status: "Operational" },
-        { name: "Model B (Independent Judge)", status: "Operational" },
-        { name: "Database Engine", status: "Degraded" },
-        { name: "Evaluation Engine", status: "Degraded" }
-      ]);
+      useStore.getState().addToast("error", "API Network Outage Simulation activated.");
     } else {
-      mockDb.addNotification("success", "API Connection restored.");
-      mockDb.setSystemHealth("Operational");
+      useStore.getState().addToast("success", "API Connection restored.");
     }
     return { isNetworkDown: nextVal };
   }),
@@ -52,17 +42,9 @@ export const useStore = create<UIState>((set) => ({
   toggleModelBFailure: () => set((state) => {
     const nextVal = !state.isModelBFailing;
     if (nextVal) {
-      mockDb.addNotification("error", "Model B (Independent Judge) entered outage mode. Fallback activated.");
-      mockDb.setSystemHealth("Degraded", [
-        { name: "Model A (Scenario Gen)", status: "Operational" },
-        { name: "Voice Agent Generator", status: "Operational" },
-        { name: "Model B (Independent Judge)", status: "Outage" },
-        { name: "Database Engine", status: "Operational" },
-        { name: "Evaluation Engine", status: "Operational" }
-      ]);
+      useStore.getState().addToast("error", "Model B (Independent Judge) entered outage mode. Fallback activated.");
     } else {
-      mockDb.addNotification("success", "Model B services recovered. Re-routing requests to main judge.");
-      mockDb.setSystemHealth("Operational");
+      useStore.getState().addToast("success", "Model B services recovered. Re-routing requests to main judge.");
     }
     return { isModelBFailing: nextVal };
   }),
@@ -70,7 +52,7 @@ export const useStore = create<UIState>((set) => ({
   setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
   setCommandPaletteOpen: (open) => set({ commandPaletteOpen: open }),
   
-  openReviewDrawer: (callId, evalId) => set({ activeReviewCallId: callId, activeReviewEvalId: evalId }),
+  openReviewDrawer: (callId, evalId) => set({ activeReviewCallId: callId, activeReviewEvalId: evalId || null }),
   closeReviewDrawer: () => set({ activeReviewCallId: null, activeReviewEvalId: null }),
 
   addToast: (type, message) => set((state) => {
@@ -87,16 +69,3 @@ export const useStore = create<UIState>((set) => ({
   }))
 }));
 
-// Reactive database sync hook
-export function useMockDb<T>(selector: (db: typeof mockDb) => T): T {
-  const [state, setState] = useState(() => selector(mockDb));
-
-  useEffect(() => {
-    const unsubscribe = mockDb.subscribe(() => {
-      setState(selector(mockDb));
-    });
-    return unsubscribe;
-  }, [selector]);
-
-  return state;
-}

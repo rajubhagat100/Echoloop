@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { api } from "../services/api";
-import { useStore, useMockDb } from "../store/useStore";
+import { useStore } from "../store/useStore";
 import { AlertTriangle, Eye } from "lucide-react";
 
 export const ReviewQueue: React.FC = () => {
@@ -9,9 +9,6 @@ export const ReviewQueue: React.FC = () => {
   const [list, setList] = useState<any[]>([]);
   const [activeFilter, setActiveFilter] = useState("All");
 
-  // Sync state statefully from mockDb
-  const calls = useMockDb(db => db.getCalls());
-  const evals = useMockDb(db => db.getEvaluations());
 
   const fetchQueue = () => {
     setLoading(true);
@@ -28,7 +25,7 @@ export const ReviewQueue: React.FC = () => {
 
   useEffect(() => {
     fetchQueue();
-  }, [calls, evals]);
+  }, []);
 
   // Filters mapping
   const filteredList = list.filter(item => {

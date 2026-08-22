@@ -1,15 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../services/api";
-import { useStore, useMockDb } from "../store/useStore";
+import { useStore } from "../store/useStore";
 import { Layers, ChevronRight } from "lucide-react";
 
 export const DigitalTwins: React.FC = () => {
   const navigate = useNavigate();
   const { addToast } = useStore();
   
-  // Sync state statefully from mockDb
-  const calls = useMockDb(db => db.getCalls());
   const [list, setList] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -24,7 +22,7 @@ export const DigitalTwins: React.FC = () => {
         setLoading(false);
         addToast("error", err.message || "Failed to load digital twins.");
       });
-  }, [calls]);
+  }, []);
 
   return (
     <div className="flex flex-col gap-6 w-full animate-slide-in select-none">

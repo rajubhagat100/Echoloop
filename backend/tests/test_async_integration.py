@@ -30,9 +30,33 @@ class TestAsyncIntegration(unittest.TestCase):
         from ai_core.app.main import run_pipeline
         self.assertIsNotNone(run_pipeline)
 
+    @patch("model.adapters.groq_provider.ChatOpenAI.ainvoke")
     @patch("app.workers.worker.run_pipeline")
-    def test_worker_processing_success(self, mock_run_pipeline):
+    def test_worker_processing_success(self, mock_run_pipeline, mock_ainvoke):
         """Test B, D, E: Backend worker integration and successful DB persistence"""
+        # Mock LLMJudge successful output
+        import json
+        from unittest.mock import MagicMock
+        mock_response = MagicMock()
+        mock_response.content = json.dumps({
+            "correctness": 90.0,
+            "context_handling": 90.0,
+            "recovery": 90.0,
+            "policy_compliance": 90.0,
+            "conversation_quality": 90.0,
+            "reasoning": {
+                "correctness": "ok",
+                "context_handling": "ok",
+                "recovery": "ok",
+                "policy_compliance": "ok",
+                "conversation_quality": "ok"
+            },
+            "evidence": [],
+            "confidence": 0.9,
+            "recovery_applicable": True
+        })
+        mock_ainvoke.return_value = mock_response
+
         # Create a real call in DB
         call = Call(
             transcript="Agent: Hello. Customer: This is a test. Agent: Okay.",
@@ -132,11 +156,34 @@ class TestAsyncIntegration(unittest.TestCase):
         self.assertEqual(failure.status, "needs_human_review")
         self.assertIn("Agent pipeline execution error", failure.root_cause)
 
+    @patch("model.adapters.groq_provider.ChatOpenAI.ainvoke")
     @patch("app.api.analysis.enqueue_job")
     @patch("app.workers.worker.dequeue_job")
     @patch("app.workers.worker.run_pipeline")
-    def test_true_async_integration(self, mock_run_pipeline, mock_dequeue, mock_enqueue):
+    def test_true_async_integration(self, mock_run_pipeline, mock_dequeue, mock_enqueue, mock_ainvoke):
         """Test 10 & C: True async integration test for POST /analyze -> Redis -> Worker -> Mock AI Core -> DB"""
+        import json
+        from unittest.mock import MagicMock
+        mock_response = MagicMock()
+        mock_response.content = json.dumps({
+            "correctness": 90.0,
+            "context_handling": 90.0,
+            "recovery": 90.0,
+            "policy_compliance": 90.0,
+            "conversation_quality": 90.0,
+            "reasoning": {
+                "correctness": "ok",
+                "context_handling": "ok",
+                "recovery": "ok",
+                "policy_compliance": "ok",
+                "conversation_quality": "ok"
+            },
+            "evidence": [],
+            "confidence": 0.9,
+            "recovery_applicable": True
+        })
+        mock_ainvoke.return_value = mock_response
+
         # Create a call
         call = Call(transcript="Hello world")
         self.db.add(call)

@@ -2,15 +2,13 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { api } from "../services/api";
 import type { FailedCall } from "../types";
-import { useStore, useMockDb } from "../store/useStore";
+import { useStore } from "../store/useStore";
 import { Search, Eye, AlertTriangle } from "lucide-react";
 
 export const FailedCalls: React.FC = () => {
   const navigate = useNavigate();
   const { addToast } = useStore();
 
-  // Dynamic refresh on mockDb updates
-  const calls = useMockDb(db => db.getCalls());
 
   const [loading, setLoading] = useState(true);
   const [list, setList] = useState<FailedCall[]>([]);
@@ -45,7 +43,7 @@ export const FailedCalls: React.FC = () => {
 
   useEffect(() => {
     fetchCalls();
-  }, [search, severity, status, agentVersion, failureType, calls]);
+  }, [search, severity, status, agentVersion, failureType]);
 
   // Derived failure categories for filtering
   const categories = ["All", "Policy Misunderstood", "Tool Failure", "Escalation Failure", "Context Loss", "Authentication Failure"];
@@ -180,7 +178,7 @@ export const FailedCalls: React.FC = () => {
                     <td className="max-w-[150px] truncate">{call.issue}</td>
                     <td>{call.customer}</td>
                     <td className="max-w-[240px] truncate font-sans text-xs opacity-80">
-                      {call.rootCause.rootCause}
+                      {(call as any).root_causes ? (call as any).root_causes[0]?.root_cause : "Unknown error"}
                     </td>
                     <td>
                       <span className={`px-2 py-0.5 rounded text-[9px] font-bold border uppercase ${call.severity === "High"

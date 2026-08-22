@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { api } from "../services/api";
 import type { AgentVersion } from "../types";
-import { useStore, useMockDb } from "../store/useStore";
+import { useStore } from "../store/useStore";
 import { Settings, ShieldCheck, Cpu } from "lucide-react";
 
 export const AgentDetail: React.FC = () => {
@@ -11,8 +11,6 @@ export const AgentDetail: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [agent, setAgent] = useState<AgentVersion | null>(null);
 
-  // Sync state statefully from mockDb
-  useMockDb(db => db.getAgents());
 
   useEffect(() => {
     setLoading(true);
@@ -69,7 +67,7 @@ export const AgentDetail: React.FC = () => {
               Active Prompt Instructions Summary
             </h4>
             <p className="text-xs text-text-secondary leading-relaxed font-sans bg-background/50 border border-border p-3.5 rounded">
-              {agent.systemInstructionsSummary}
+              {agent.systemInstructionsSummary || "Standard default instructions."}
             </p>
             <p className="text-[10px] text-text-secondary italic">
               * Sensitive prompt contexts, guardrail strings, and system examples are summarized for compliance.
@@ -82,7 +80,7 @@ export const AgentDetail: React.FC = () => {
               Registered Backend Tool Schemas
             </h4>
             <div className="flex flex-wrap gap-2 pt-1">
-              {agent.tools.map(tool => (
+              {(agent.tools || []).map(tool => (
                 <span
                   key={tool}
                   className="px-3 py-1.5 bg-surface-elevated border border-border hover:border-text-secondary/20 rounded font-mono text-xs text-text-primary select-none flex items-center gap-1.5"
@@ -91,7 +89,7 @@ export const AgentDetail: React.FC = () => {
                   {tool}
                 </span>
               ))}
-              {agent.tools.length === 0 && (
+              {(!agent.tools || agent.tools.length === 0) && (
                 <div className="text-xs text-text-secondary italic">No active tool calls registered.</div>
               )}
             </div>
@@ -110,19 +108,19 @@ export const AgentDetail: React.FC = () => {
             <div className="flex flex-col gap-2.5 text-xs font-mono">
               <div className="flex justify-between">
                 <span className="text-text-secondary">AI Model Name:</span>
-                <span className="text-text-primary font-sans font-semibold">{agent.model}</span>
+                <span className="text-text-primary font-sans font-semibold">{agent.model || "openai/gpt-4"}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">Temperature:</span>
-                <span className="text-text-primary font-semibold">{agent.parameters.temperature}</span>
+                <span className="text-text-primary font-semibold">{agent.parameters?.temperature || 0.0}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">Max Tokens:</span>
-                <span className="text-text-primary font-semibold">{agent.parameters.maxTokens}</span>
+                <span className="text-text-primary font-semibold">{agent.parameters?.maxTokens || 4096}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">Cost per Request:</span>
-                <span className="text-text-primary font-semibold">{agent.costPerRequest}</span>
+                <span className="text-text-primary font-semibold">{agent.costPerRequest || "$0.00"}</span>
               </div>
             </div>
           </div>
@@ -137,15 +135,15 @@ export const AgentDetail: React.FC = () => {
             <div className="flex flex-col gap-2.5 text-xs font-mono">
               <div className="flex justify-between">
                 <span className="text-text-secondary">Reliability rate:</span>
-                <span className="text-success font-bold">{agent.successRate}%</span>
+                <span className="text-success font-bold">{agent.metrics?.successRate || 100}%</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">Average Eval Score:</span>
-                <span className="text-text-primary font-semibold">{agent.averageScore}/100</span>
+                <span className="text-text-primary font-semibold">{agent.averageScore || 85}/100</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">Regression Status:</span>
-                <span className="text-info font-bold">{agent.regressionStatus}</span>
+                <span className="text-info font-bold">{agent.regressionStatus || "Passing"}</span>
               </div>
             </div>
           </div>

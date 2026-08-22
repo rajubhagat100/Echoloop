@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { api } from "../services/api";
-import { useStore, useMockDb } from "../store/useStore";
+import { useStore } from "../store/useStore";
 import { TraceabilityHeader } from "../components/TraceabilityHeader";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
@@ -9,24 +9,22 @@ export const PipelineRunDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { addToast } = useStore();
   
-  // Sync state statefully from mockDb
-  const run = useMockDb(db => db.getRuns().find(r => r.id === id));
+  const [run, setRun] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [expandedStageIndex, setExpandedStageIndex] = useState<number | null>(0);
 
   useEffect(() => {
-    if (run) {
-      setLoading(false);
-    } else {
-      setLoading(true);
-      api.getPipelineRuns()
-        .then(() => setLoading(false))
-        .catch(err => {
-          setLoading(false);
-          addToast("error", err.message || "Failed to load run details.");
-        });
-    }
-  }, [id, run]);
+    setLoading(true);
+    api.getPipelineRun(id || "")
+      .then(res => {
+        setRun(res);
+        setLoading(false);
+      })
+      .catch(err => {
+        setLoading(false);
+        addToast("error", err.message || "Failed to load run details.");
+      });
+  }, [id]);
 
   if (loading || !run) {
     return (
@@ -43,9 +41,6 @@ export const PipelineRunDetail: React.FC = () => {
       <TraceabilityHeader
         fcId={run.failureId}
         prId={run.id}
-        dtId="DT-3310"
-        rpId="RP-8821"
-        evId="EV-8891"
         activeId="PR"
       />
 
@@ -73,7 +68,7 @@ export const PipelineRunDetail: React.FC = () => {
         </div>
 
         <div className="flex flex-col pl-4 relative border-l border-border/60 ml-2 py-2 gap-6">
-          {run.stages.map((stage, idx) => {
+          {run.stages.map((stage: any, idx: number) => {
             const isExpanded = expandedStageIndex === idx;
             const isCompleted = stage.status === "Completed";
             const isRunning = stage.status === "Running";

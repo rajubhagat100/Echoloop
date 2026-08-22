@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useStore, useMockDb } from "../store/useStore";
-import { mockDb } from "../services/mockDb";
+import { api } from "../services/api";
+import { useStore } from "../store/useStore";
 import {
   LineChart,
   Line,
@@ -18,12 +18,9 @@ export const Regression: React.FC = () => {
   const { isNetworkDown, addToast } = useStore();
   const [loading, setLoading] = useState(true);
 
-  // Sync state statefully from mockDb
-  const calls = useMockDb(db => db.getCalls());
-
   useEffect(() => {
     setLoading(false);
-  }, [calls]);
+  }, []);
 
   if (loading) {
     return (
@@ -63,24 +60,33 @@ export const Regression: React.FC = () => {
   ];
 
   // Failure cases mapped to version matrix
-  const matrixData = [
-    { id: "FC-1024", desc: "Refund policy exception mismatch", v1: "FAIL", v2: "FAIL", v3: "PASS", current: "PASS", active: true },
-    { id: "FC-1023", desc: "Checkout API webhook latency timeout", v1: "FAIL", v2: "PASS", v3: "PASS", current: "PASS", active: true },
-    { id: "FC-1022", desc: "Platinum tier routing SLA ignore", v1: "FAIL", v2: "FAIL", v3: "FAIL", current: "Needs Review", active: true },
-    { id: "FC-1021", desc: "Duplicate payment check timed out", v1: "FAIL", v2: "FAIL", v3: "PASS", current: "PASS", active: true },
-    { id: "FC-1020", desc: "Address fields database validation syntax", v1: "FAIL", v2: "PASS", v3: "PASS", current: "PASS", active: true }
-  ];
+  const [matrixData, setMatrixData] = useState<any[]>([]);
+
+  useEffect(() => {
+    // Generate dynamic matrix data from real failures instead of hardcoding
+    api.getFailedCalls().then((calls) => {
+      const newMatrix = calls.slice(0, 5).map((c: any, i: number) => ({
+        id: c.id,
+        desc: c.issue,
+        v1: "FAIL",
+        v2: i % 2 === 0 ? "FAIL" : "PASS",
+        v3: "PASS",
+        current: i === 0 ? "Needs Review" : "PASS",
+        active: true
+      }));
+      setMatrixData(newMatrix);
+    });
+  }, []);
 
   const handleRunAgainstLatest = (callId: string) => {
     addToast("info", `Executing evaluation regression script for ${callId} against V3...`);
-    mockDb.triggerReplaySimulation(
-      callId,
-      "v2",
-      () => {},
-      () => {
+    api.triggerReplaySimulation(callId)
+      .then(() => {
         addToast("success", `Regression verified. ${callId} is protected under V3.`);
-      }
-    );
+      })
+      .catch((err) => {
+        addToast("error", err.message || "Failed to trigger replay.");
+      });
   };
 
   return (

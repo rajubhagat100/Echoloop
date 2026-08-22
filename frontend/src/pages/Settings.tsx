@@ -1,6 +1,5 @@
 import React from "react";
 import { useStore } from "../store/useStore";
-import { mockDb } from "../services/mockDb";
 import { Settings as SettingsIcon, RefreshCw } from "lucide-react";
 
 export const Settings: React.FC = () => {
@@ -13,8 +12,7 @@ export const Settings: React.FC = () => {
   } = useStore();
 
   const handleReset = () => {
-    mockDb.resetData();
-    addToast("success", "Demo database reset to default state.");
+    addToast("warning", "Database reset is disabled in production.");
   };
 
   return (

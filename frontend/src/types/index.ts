@@ -140,6 +140,14 @@ export interface AgentVersion {
   averageScore: number;
   regressionStatus: string;
   costPerRequest: string;
+  metrics?: {
+    successRate: number;
+    latency: number;
+    callsHandled: number;
+  };
+  changes?: string;
+  author?: string;
+  deployedAt?: string;
   parameters: {
     temperature: number;
     maxTokens: number;

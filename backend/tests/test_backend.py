@@ -1,6 +1,6 @@
 import unittest
 import uuid
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock, AsyncMock
 from fastapi import HTTPException
 
 from app.database.connection import SessionLocal
@@ -136,8 +136,34 @@ class TestEchoLoopBackend(unittest.TestCase):
         self.assertGreater(len(failure.root_causes), 0)
         self.assertGreater(len(failure.digital_twins), 0)
 
-    def test_04_tests_and_evaluations_api(self):
+    @patch("app.workers.execution.HttpExecutionAdapter.execute_test_case", new_callable=AsyncMock)
+    @patch("model.adapters.groq_provider.ChatOpenAI.ainvoke")
+    def test_04_tests_and_evaluations_api(self, mock_ainvoke, mock_execute):
         """Test POST /tests, GET /tests, POST /tests/run, and GET /evaluations/{id} with status."""
+        mock_execute.return_value = "Mock target agent response"
+        
+        import json
+        from unittest.mock import MagicMock
+        mock_response = MagicMock()
+        mock_response.content = json.dumps({
+            "correctness": 90.0,
+            "context_handling": 90.0,
+            "recovery": 90.0,
+            "policy_compliance": 90.0,
+            "conversation_quality": 90.0,
+            "reasoning": {
+                "correctness": "ok",
+                "context_handling": "ok",
+                "recovery": "ok",
+                "policy_compliance": "ok",
+                "conversation_quality": "ok"
+            },
+            "evidence": [],
+            "confidence": 0.9,
+            "recovery_applicable": True
+        })
+        mock_ainvoke.return_value = mock_response
+
         test_in = TestCaseCreate(
             name="Acoustic Noise Resilience Test",
             expected_result={"max_turns": 4, "intent_preserved": True},

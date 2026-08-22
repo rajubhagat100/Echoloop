@@ -1,0 +1,20 @@
+{
+  "baseline_version": "v1",
+  "candidate_version": "v2",
+  "baseline_score": 72,
+  "candidate_score": 84,
+  "improvement": 12,
+  "regression_detected": false,
+  "unchanged_performance": false,
+  "dimension_deltas": {
+    "correctness": 8.0,
+    "context_handling": 5.0,
+    "recovery": -3.0,
+    "policy_compliance": 2.0,
+    "conversation_quality": 1.0
+  },
+  "new_failures": [],
+  "resolved_failures": [
+    "hallucination"
+  ]
+}

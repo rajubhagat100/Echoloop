@@ -1,6 +1,6 @@
 import React from "react";
 import { useStore } from "../store/useStore";
-import { mockDb } from "../services/mockDb";
+import { api } from "../services/api";
 import { X, Play, ShieldAlert, WifiOff, RefreshCw, AlertTriangle } from "lucide-react";
 
 interface DemoConsoleProps {
@@ -20,22 +20,23 @@ export const DemoConsole: React.FC<DemoConsoleProps> = ({ isOpen, onClose }) => 
   if (!isOpen) return null;
 
   const handleReset = () => {
-    mockDb.resetData();
-    addToast("success", "Demo database reset to default state.");
+    addToast("warning", "Database reset is disabled in production.");
   };
 
-  const handleRunFullLoop = () => {
-    addToast("info", "Starting full pipeline loop for FC-1024 variation v2...");
-    mockDb.triggerReplaySimulation(
-      "FC-1024",
-      "v2",
-      (stage) => {
-        addToast("info", `Pipeline stage: ${stage}`);
-      },
-      () => {
-        addToast("success", "Pipeline loop complete. Data saved statefully.");
+  const handleRunFullLoop = async () => {
+    try {
+      const calls = await api.getFailedCalls();
+      if (!calls || calls.length === 0) {
+        addToast("warning", "No failed calls available to simulate.");
+        return;
       }
-    );
+      const targetId = calls[0].id;
+      addToast("info", `Starting full pipeline loop for ${targetId.substring(0, 8)}...`);
+      await api.triggerReplaySimulation(targetId);
+      addToast("success", "Pipeline loop complete.");
+    } catch (err: any) {
+      addToast("error", err.message || "Failed to trigger loop.");
+    }
   };
 
   return (
@@ -67,7 +68,7 @@ export const DemoConsole: React.FC<DemoConsoleProps> = ({ isOpen, onClose }) => 
               Run Full EchoLoop
             </button>
             <p className="text-xs text-text-secondary">
-              Simulates Replay, voice dialogue, Model B judge, and updates FC-1024 status statefully.
+              Simulates Replay, voice dialogue, Model B judge, and updates failure status statefully.
             </p>
           </div>
 

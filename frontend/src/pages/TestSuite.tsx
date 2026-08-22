@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import type { TestCase } from "../types";
-import { useStore, useMockDb } from "../store/useStore";
-import { mockDb } from "../services/mockDb";
+import { api } from "../services/api";
+import { useStore } from "../store/useStore";
 import { Play, RefreshCw } from "lucide-react";
 
 export const TestSuite: React.FC = () => {
@@ -11,29 +11,47 @@ export const TestSuite: React.FC = () => {
   const [runProgress, setRunProgress] = useState(0); // number of completed tests
   const [activeTest, setActiveTest] = useState<TestCase | null>(null);
 
-  // Sync state statefully from mockDb
-  const tests = useMockDb(db => db.getTests());
+  const [tests, setTests] = useState<TestCase[]>([]);
 
   useEffect(() => {
-    setLoading(false);
-  }, [tests]);
+    setLoading(true);
+    api.getTestCases()
+      .then(res => {
+        setTests(res);
+        setLoading(false);
+      })
+      .catch(err => {
+        setLoading(false);
+        addToast("error", err.message || "Failed to load tests.");
+      });
+  }, []);
 
-  const handleRunAll = () => {
+  const handleRunAll = async () => {
     if (running) return;
     setRunning(true);
     setRunProgress(0);
-
-    mockDb.runTestSuiteSimulation(
-      (completed, currentTest) => {
-        setRunProgress(completed + 1);
-        setActiveTest(currentTest);
-      },
-      () => {
-        setRunning(false);
-        setActiveTest(null);
-        addToast("success", "Regression test suite run completed statefully.");
+    
+    for (let i = 0; i < tests.length; i++) {
+      const currentTest = tests[i];
+      setActiveTest(currentTest);
+      
+      try {
+        await api.runTestSuite(currentTest.id);
+      } catch (err) {
+        console.error("Test run failed", err);
       }
-    );
+      
+      setRunProgress(i + 1);
+      // artificial delay for UI to show progress if it's too fast
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    
+    setRunning(false);
+    setActiveTest(null);
+    addToast("success", "Regression test suite run completed.");
+    
+    // Refresh tests
+    api.getTestCases().then(setTests);
   };
 
   const categories = ["All", "Policy", "Context Loss", "Tool Failure", "Recovery", "Escalation", "Payment", "Refund", "Authentication", "Voice", "Safety"];

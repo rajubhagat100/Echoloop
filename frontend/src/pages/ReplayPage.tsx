@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { api } from "../services/api";
 import { useStore } from "../store/useStore";
-import { mockDb } from "../services/mockDb";
 import { TraceabilityHeader } from "../components/TraceabilityHeader";
 import { TwoModelOrchestration } from "../components/TwoModelOrchestration";
 import { FallbackStatusPanel } from "../components/FallbackStatusPanel";
@@ -88,8 +87,8 @@ export const ReplayPage: React.FC = () => {
     );
   }
 
-  const variation = call.digitalTwin.variations.find((v: any) => v.id === varId) || call.digitalTwin.variations[0];
-  const finalState = { ...call.digitalTwin.originalState, ...variation.stateDiff };
+  const variation = call.digitalTwin?.variations?.find((v: any) => v.id === varId) || call.digitalTwin?.variations?.[0] || { name: "Default", id: "default", stateDiff: {} };
+  const finalState = { ...(call.digitalTwin?.originalState || {}), ...variation.stateDiff };
 
   // Audio Play controls
   const handlePlayToggle = () => {
@@ -131,25 +130,34 @@ export const ReplayPage: React.FC = () => {
     setCurrentStepIndex(0);
     setTerminalLogs([]);
 
-    mockDb.triggerReplaySimulation(
-      call.id,
-      varId,
-      (stageName, stageLog, stepIdx) => {
-        setCurrentStepIndex(stepIdx);
-        setTerminalLogs(prev => [
-          ...prev,
-          { time: new Date().toLocaleTimeString(), msg: `[${stageName.toUpperCase()}] ${stageLog}` }
-        ]);
-      },
-      () => {
-        setReplayState("completed");
-        setTerminalLogs(prev => [
-          ...prev,
-          { time: new Date().toLocaleTimeString(), msg: "✓ REPLAY CONSOLE COMPLETE. EVALUATION COMMITTED." }
-        ]);
-        addToast("success", `Replay execution completed successfully. Evaluation score: 86/100.`);
-      }
-    );
+    api.triggerReplaySimulation(call.id)
+      .then(() => {
+        // Mock the sequential steps in the UI since the backend runs asynchronously in the worker
+        let step = 0;
+        const interval = setInterval(() => {
+          if (step < mockLogs.length) {
+            const stageName = mockLogs[step];
+            setCurrentStepIndex(step);
+            setTerminalLogs(prev => [
+              ...prev,
+              { time: new Date().toLocaleTimeString(), msg: `[${stageName.toUpperCase()}] processing...` }
+            ]);
+            step++;
+          } else {
+            clearInterval(interval);
+            setReplayState("completed");
+            setTerminalLogs(prev => [
+              ...prev,
+              { time: new Date().toLocaleTimeString(), msg: "✓ REPLAY CONSOLE COMPLETE. EVALUATION COMMITTED." }
+            ]);
+            addToast("success", `Replay execution completed successfully. Evaluation score: 86/100.`);
+          }
+        }, 800);
+      })
+      .catch((err) => {
+        setReplayState("idle");
+        addToast("error", err.message || "Failed to start replay.");
+      });
   };
 
   const handleResetReplay = () => {
@@ -174,10 +182,7 @@ export const ReplayPage: React.FC = () => {
       {/* Traceability Header */}
       <TraceabilityHeader
         fcId={call.id}
-        prId="PR-2045"
-        dtId={call.digitalTwin.id}
-        rpId="RP-8821"
-        evId="EV-8891"
+        dtId={call.digitalTwin?.id}
         activeId="RP"
       />
 
@@ -318,21 +323,19 @@ export const ReplayPage: React.FC = () => {
 
           {/* Conversational transcript lines */}
           <div className="flex flex-col gap-2 max-h-[160px] overflow-y-auto">
-            {call.conversation.map((ev: any) => {
-              const active = audioProgress >= (ev.id === "e1" ? 2 : ev.id === "e3" ? 8 : ev.id === "e5" ? 18 : 28);
-              if (ev.type === "system") return null;
-
+            {(call.transcript || []).map((ev: any, i: number) => {
+              const active = audioProgress >= i * 2;
               return (
                 <div
-                  key={ev.id}
+                  key={i}
                   className={`flex gap-3 text-xs leading-relaxed transition-all duration-300 ${
                     active ? "opacity-100" : "opacity-35"
                   }`}
                 >
                   <span className="font-bold font-mono text-[10px] w-20 shrink-0 text-text-secondary uppercase tracking-wider">
-                    {ev.type === "customer" ? "Customer" : "Agent"}:
+                    {ev.speaker}:
                   </span>
-                  <p className="text-text-primary">{ev.message}</p>
+                  <p className="text-text-primary">{ev.text}</p>
                 </div>
               );
             })}

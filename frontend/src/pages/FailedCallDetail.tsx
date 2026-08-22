@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { api } from "../services/api";
-import { useStore, useMockDb } from "../store/useStore";
+import { useStore } from "../store/useStore";
 import { TraceabilityHeader } from "../components/TraceabilityHeader";
 import { TwoModelOrchestration } from "../components/TwoModelOrchestration";
 import { FallbackStatusPanel } from "../components/FallbackStatusPanel";
@@ -20,8 +20,7 @@ export const FailedCallDetail: React.FC = () => {
   const navigate = useNavigate();
   const { isModelBFailing, isNetworkDown, addToast } = useStore();
   
-  // Reactive subscription to db call state updates (e.g. human reviews)
-  const call = useMockDb(db => db.getCalls().find(c => c.id === id));
+  const [call, setCall] = useState<any>(null);
 
   const [loading, setLoading] = useState(true);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
@@ -29,23 +28,22 @@ export const FailedCallDetail: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"conversation" | "rootcause" | "twin">("conversation");
 
   useEffect(() => {
-    if (call) {
-      setLoading(false);
-      // Auto select first variation
-      if (call.digitalTwin?.variations?.length > 0) {
-        const activeVar = call.digitalTwin.variations.find(v => v.active);
-        if (activeVar) setSelectedVariationId(activeVar.id);
-      }
-    } else {
-      setLoading(true);
-      api.getFailedCall(id || "")
-        .then(() => setLoading(false))
-        .catch(err => {
-          setLoading(false);
-          addToast("error", err.message || "Failed to load failed call details.");
-        });
-    }
-  }, [id, call]);
+    setLoading(true);
+    api.getFailedCall(id || "")
+      .then((data) => {
+        setCall(data);
+        setLoading(false);
+        // Auto select first variation
+        if (data.digitalTwin?.variations?.length > 0) {
+          const activeVar = data.digitalTwin.variations.find((v: any) => v.active);
+          if (activeVar) setSelectedVariationId(activeVar.id);
+        }
+      })
+      .catch((err: any) => {
+        setLoading(false);
+        addToast("error", err.message || "Failed to load failed call details.");
+      });
+  }, [id]);
 
   if (loading || !call) {
     return (
@@ -86,7 +84,7 @@ export const FailedCallDetail: React.FC = () => {
     }, 150);
   };
 
-  const selectedVariation = call.digitalTwin.variations.find(v => v.id === selectedVariationId) || call.digitalTwin.variations[0];
+  const selectedVariation = call.digitalTwin?.variations?.find((v: any) => v.id === selectedVariationId) || call.digitalTwin?.variations?.[0];
 
   return (
     <div className="flex flex-col gap-6 w-full animate-slide-in select-none">
@@ -125,7 +123,7 @@ export const FailedCallDetail: React.FC = () => {
       {/* Outage status displays */}
       <FallbackStatusPanel type="model" />
       {call.status === "Needs Review" && (
-        <ReviewRequiredPanel callId={call.id} evalId={call.evaluationId || "EV-8891"} confidence={call.confidence} />
+        <ReviewRequiredPanel callId={call.id} evalId={call.evaluationId} confidence={call.confidence} />
       )}
 
       {/* Split Debug Workspace */}
@@ -180,7 +178,7 @@ export const FailedCallDetail: React.FC = () => {
                 </div>
                 
                 <div className="flex flex-col gap-3">
-                  {call.conversation.map((event) => {
+                  {(call.conversation || []).map((event: any) => {
                     const isSystem = event.type === "system";
                     const isCustomer = event.type === "customer";
                     const isSelected = selectedEventId === event.id;
@@ -260,7 +258,7 @@ export const FailedCallDetail: React.FC = () => {
                   <div className="flex flex-col gap-2">
                     <span className="text-[10px] uppercase font-mono text-text-secondary font-bold">Evidence Triggers (Interactive)</span>
                     <div className="flex flex-col gap-2">
-                      {call.rootCause.evidence.map(ev => (
+                      {(call.rootCause?.evidence || []).map((ev: any) => (
                         <div
                           key={ev.id}
                           onClick={() => handleEvidenceClick(ev.id)}
@@ -320,7 +318,7 @@ export const FailedCallDetail: React.FC = () => {
                   {Object.entries(call.digitalTwin.originalState).map(([key, val]) => (
                     <div key={key} className="p-2.5 bg-surface-elevated border border-border rounded text-xs font-mono">
                       <span className="text-text-secondary text-[10px] block mb-0.5">{key}</span>
-                      <span className="text-text-primary font-semibold">{val}</span>
+                      <span className="text-text-primary font-semibold">{val as React.ReactNode}</span>
                     </div>
                   ))}
                 </div>
@@ -381,7 +379,7 @@ export const FailedCallDetail: React.FC = () => {
             </div>
 
             <div className="flex flex-col gap-2">
-              {call.digitalTwin.variations.map((v) => (
+              {(call.digitalTwin?.variations || []).map((v: any) => (
                 <div
                   key={v.id}
                   onClick={() => setSelectedVariationId(v.id)}

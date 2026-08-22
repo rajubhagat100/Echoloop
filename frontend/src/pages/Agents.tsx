@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../services/api";
 import type { AgentVersion } from "../types";
-import { useStore, useMockDb } from "../store/useStore";
+import { useStore } from "../store/useStore";
 import { Bot, ChevronRight } from "lucide-react";
 
 export const Agents: React.FC = () => {
@@ -10,9 +10,6 @@ export const Agents: React.FC = () => {
   const { addToast } = useStore();
   const [loading, setLoading] = useState(true);
   const [list, setList] = useState<AgentVersion[]>([]);
-
-  // Sync state statefully from mockDb on modifications
-  const agents = useMockDb(db => db.getAgents());
 
   useEffect(() => {
     setLoading(true);
@@ -25,7 +22,7 @@ export const Agents: React.FC = () => {
         setLoading(false);
         addToast("error", err.message || "Failed to load agent versions.");
       });
-  }, [agents]);
+  }, []);
 
   return (
     <div className="flex flex-col gap-6 w-full animate-slide-in select-none">
@@ -66,7 +63,7 @@ export const Agents: React.FC = () => {
                   </div>
                   <div className="flex flex-col gap-0.5 text-right">
                     <span className="text-text-secondary font-sans">Reliability Rate</span>
-                    <span className="text-text-primary font-bold text-sm">{agent.successRate}%</span>
+                    <span className="text-text-primary font-bold text-sm">{agent.metrics?.successRate || 100}%</span>
                   </div>
 
                   <span className={`px-2 py-0.5 rounded text-[10px] font-bold border uppercase ${

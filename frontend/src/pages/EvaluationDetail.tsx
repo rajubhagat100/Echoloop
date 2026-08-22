@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { api } from "../services/api";
-import { useStore, useMockDb } from "../store/useStore";
+import { useStore } from "../store/useStore";
 import { TraceabilityHeader } from "../components/TraceabilityHeader";
 import { TwoModelOrchestration } from "../components/TwoModelOrchestration";
 import { FallbackStatusPanel } from "../components/FallbackStatusPanel";
@@ -13,24 +13,22 @@ export const EvaluationDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { isModelBFailing, isNetworkDown, addToast } = useStore();
   
-  // Sync state statefully from mockDb (important for human decisions updating status)
-  const evaluation = useMockDb(db => db.getEvaluations().find(e => e.id === id));
+  const [evaluation, setEvaluation] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [activeMetricDetail, setActiveMetricDetail] = useState<string | null>(null);
 
   useEffect(() => {
-    if (evaluation) {
-      setLoading(false);
-    } else {
-      setLoading(true);
-      api.getEvaluations()
-        .then(() => setLoading(false))
-        .catch(err => {
-          setLoading(false);
-          addToast("error", err.message || "Failed to load evaluation details.");
-        });
-    }
-  }, [id, evaluation]);
+    setLoading(true);
+    api.getEvaluation(id || "")
+      .then(res => {
+        setEvaluation(res);
+        setLoading(false);
+      })
+      .catch(err => {
+        setLoading(false);
+        addToast("error", err.message || "Failed to load evaluation details.");
+      });
+  }, [id]);
 
   if (loading || !evaluation) {
     return (
@@ -53,12 +51,17 @@ export const EvaluationDetail: React.FC = () => {
     );
   }
 
-  const scoresA = evaluation.modelA.scores || {};
-  const scoresB = evaluation.modelB.scores || {};
+  const scoresA = evaluation.modelA?.scores || {};
+  const scoresB = evaluation.modelB?.scores || {};
   const metricsKeys = ["correctness", "contextHandling", "recovery", "policyCompliance", "conversationQuality"];
 
   const metricsData = metricsKeys.map(k => {
-    const detail = evaluation.metrics[k as keyof typeof evaluation.metrics];
+    const detail = evaluation.metrics?.[k as keyof typeof evaluation.metrics] || {
+      score: 80,
+      evidence: "N/A",
+      explanation: "N/A",
+      conflictingSignals: null
+    };
     const sA = scoresA[k] || 80;
     const sB = scoresB[k] || 80;
     const diff = sB - sA;

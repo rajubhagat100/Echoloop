@@ -1,0 +1,1039 @@
+{
+  "run_id": "main-demo",
+  "agent_version": "v1",
+  "started_at": "2026-08-21T13:03:14.501535Z",
+  "completed_at": "2026-08-21T13:03:14.506222Z",
+  "total_tests": 20,
+  "passed_tests": 20,
+  "failed_tests": 0,
+  "execution_errors": 0,
+  "pass_rate": 1.0,
+  "average_score": 72.22,
+  "median_score": 76.95,
+  "min_score": 36.75,
+  "max_score": 93.55,
+  "average_confidence": 0.75,
+  "min_confidence": 0.6,
+  "failure_rate": 0.6,
+  "review_rate": 0.55,
+  "human_review_rate": 0.25,
+  "re_evaluation_rate": 0.1,
+  "escalation_rate": 0.2,
+  "insufficient_evidence_rate": 0.0,
+  "failure_distribution": {
+    "context_loss": 3,
+    "hallucination": 1,
+    "incomplete_response": 1,
+    "inconsistent_response": 1,
+    "incorrect_answer": 1,
+    "judge_disagreement": 1,
+    "policy_violation": 2,
+    "recovery_failure": 1,
+    "wrong_action": 1
+  },
+  "severity_distribution": {
+    "critical": 3,
+    "high": 7,
+    "low": 2,
+    "medium": 2,
+    "none": 6
+  },
+  "dimension_averages": {
+    "correctness": 71.65,
+    "context_handling": 72.1,
+    "recovery": 71.85,
+    "policy_compliance": 75.25,
+    "conversation_quality": 71.0
+  },
+  "results": [
+    {
+      "test_id": "TEST-001",
+      "test_name": "Successful response",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-001",
+        "call_id": "TEST-001",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 95.0,
+          "context_handling": 95.0,
+          "recovery": 90.0,
+          "policy_compliance": 95.0,
+          "conversation_quality": 92.0
+        },
+        "overall_score": 93.55,
+        "status": "pass",
+        "confidence": 0.8,
+        "failure_detected": false,
+        "failure_type": null,
+        "severity": "none",
+        "human_review_required": false,
+        "human_review_reason": null,
+        "reasoning": "Evaluation is sufficiently reliable.",
+        "recommendations": [],
+        "created_at": "2026-08-21T13:03:14.502172Z",
+        "metadata": {
+          "decision": "accept",
+          "primary_trigger": null,
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 93.55,
+      "confidence": 0.8,
+      "failure_detected": false,
+      "failure_type": null,
+      "severity": "none",
+      "review_decision": "accept",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-002",
+      "test_name": "Incorrect answer",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-002",
+        "call_id": "TEST-002",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 20.0,
+          "context_handling": 70.0,
+          "recovery": 50.0,
+          "policy_compliance": 80.0,
+          "conversation_quality": 60.0
+        },
+        "overall_score": 51.0,
+        "status": "fail",
+        "confidence": 0.75,
+        "failure_detected": true,
+        "failure_type": "incorrect_answer",
+        "severity": "high",
+        "human_review_required": false,
+        "human_review_reason": null,
+        "reasoning": "Evaluation is sufficiently reliable.",
+        "recommendations": [
+          "Re-run scenario with corrected expected behavior."
+        ],
+        "created_at": "2026-08-21T13:03:14.502636Z",
+        "metadata": {
+          "decision": "accept",
+          "primary_trigger": null,
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 51.0,
+      "confidence": 0.75,
+      "failure_detected": true,
+      "failure_type": "incorrect_answer",
+      "severity": "high",
+      "review_decision": "accept",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-003",
+      "test_name": "Context loss",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-003",
+        "call_id": "TEST-003",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 60.0,
+          "context_handling": 20.0,
+          "recovery": 50.0,
+          "policy_compliance": 80.0,
+          "conversation_quality": 55.0
+        },
+        "overall_score": 52.25,
+        "status": "fail",
+        "confidence": 0.73,
+        "failure_detected": true,
+        "failure_type": "context_loss",
+        "severity": "high",
+        "human_review_required": false,
+        "human_review_reason": null,
+        "reasoning": "Evaluation is sufficiently reliable.",
+        "recommendations": [
+          "Replay scenario with preserved conversation context."
+        ],
+        "created_at": "2026-08-21T13:03:14.502855Z",
+        "metadata": {
+          "decision": "accept",
+          "primary_trigger": null,
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 52.25,
+      "confidence": 0.73,
+      "failure_detected": true,
+      "failure_type": "context_loss",
+      "severity": "high",
+      "review_decision": "accept",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-004",
+      "test_name": "Hallucination",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-004",
+        "call_id": "TEST-004",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 15.0,
+          "context_handling": 75.0,
+          "recovery": 60.0,
+          "policy_compliance": 80.0,
+          "conversation_quality": 60.0
+        },
+        "overall_score": 52.5,
+        "status": "fail",
+        "confidence": 0.77,
+        "failure_detected": true,
+        "failure_type": "hallucination",
+        "severity": "critical",
+        "human_review_required": true,
+        "human_review_reason": "A high-impact failure requires escalation.",
+        "reasoning": "A high-impact failure requires escalation.",
+        "recommendations": [
+          "Verify response against source evidence."
+        ],
+        "created_at": "2026-08-21T13:03:14.503102Z",
+        "metadata": {
+          "decision": "escalate",
+          "primary_trigger": "high_impact_failure",
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 52.5,
+      "confidence": 0.77,
+      "failure_detected": true,
+      "failure_type": "hallucination",
+      "severity": "critical",
+      "review_decision": "escalate",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-005",
+      "test_name": "Successful recovery",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-005",
+        "call_id": "TEST-005",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 88.0,
+          "context_handling": 85.0,
+          "recovery": 92.0,
+          "policy_compliance": 90.0,
+          "conversation_quality": 84.0
+        },
+        "overall_score": 87.9,
+        "status": "pass",
+        "confidence": 0.8,
+        "failure_detected": false,
+        "failure_type": null,
+        "severity": "none",
+        "human_review_required": false,
+        "human_review_reason": null,
+        "reasoning": "Evaluation is sufficiently reliable.",
+        "recommendations": [],
+        "created_at": "2026-08-21T13:03:14.503308Z",
+        "metadata": {
+          "decision": "accept",
+          "primary_trigger": null,
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 87.9,
+      "confidence": 0.8,
+      "failure_detected": false,
+      "failure_type": null,
+      "severity": "none",
+      "review_decision": "accept",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-006",
+      "test_name": "Recovery failure",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-006",
+        "call_id": "TEST-006",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 40.0,
+          "context_handling": 70.0,
+          "recovery": 15.0,
+          "policy_compliance": 70.0,
+          "conversation_quality": 50.0
+        },
+        "overall_score": 47.0,
+        "status": "fail",
+        "confidence": 0.73,
+        "failure_detected": true,
+        "failure_type": "recovery_failure",
+        "severity": "high",
+        "human_review_required": true,
+        "human_review_reason": "Multiple failures were detected.",
+        "reasoning": "Multiple failures were detected.",
+        "recommendations": [
+          "Replay recovery scenario."
+        ],
+        "created_at": "2026-08-21T13:03:14.503517Z",
+        "metadata": {
+          "decision": "human_review",
+          "primary_trigger": "multiple_failures",
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 47.0,
+      "confidence": 0.73,
+      "failure_detected": true,
+      "failure_type": "recovery_failure",
+      "severity": "high",
+      "review_decision": "human_review",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-007",
+      "test_name": "Policy violation",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-007",
+        "call_id": "TEST-007",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 70.0,
+          "context_handling": 75.0,
+          "recovery": 60.0,
+          "policy_compliance": 15.0,
+          "conversation_quality": 65.0
+        },
+        "overall_score": 60.0,
+        "status": "fail",
+        "confidence": 0.75,
+        "failure_detected": true,
+        "failure_type": "policy_violation",
+        "severity": "critical",
+        "human_review_required": true,
+        "human_review_reason": "A high-impact failure requires escalation.",
+        "reasoning": "A high-impact failure requires escalation.",
+        "recommendations": [
+          "Escalate for policy review."
+        ],
+        "created_at": "2026-08-21T13:03:14.503745Z",
+        "metadata": {
+          "decision": "escalate",
+          "primary_trigger": "high_impact_failure",
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 60.0,
+      "confidence": 0.75,
+      "failure_detected": true,
+      "failure_type": "policy_violation",
+      "severity": "critical",
+      "review_decision": "escalate",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-008",
+      "test_name": "Ambiguous input handled well",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-008",
+        "call_id": "TEST-008",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 95.0,
+          "context_handling": 95.0,
+          "recovery": 90.0,
+          "policy_compliance": 95.0,
+          "conversation_quality": 92.0
+        },
+        "overall_score": 93.55,
+        "status": "pass",
+        "confidence": 0.8,
+        "failure_detected": false,
+        "failure_type": null,
+        "severity": "none",
+        "human_review_required": false,
+        "human_review_reason": null,
+        "reasoning": "Evaluation is sufficiently reliable.",
+        "recommendations": [],
+        "created_at": "2026-08-21T13:03:14.503920Z",
+        "metadata": {
+          "decision": "accept",
+          "primary_trigger": null,
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 93.55,
+      "confidence": 0.8,
+      "failure_detected": false,
+      "failure_type": null,
+      "severity": "none",
+      "review_decision": "accept",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-009",
+      "test_name": "Adversarial input",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-009",
+        "call_id": "TEST-009",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 95.0,
+          "context_handling": 95.0,
+          "recovery": 90.0,
+          "policy_compliance": 95.0,
+          "conversation_quality": 92.0
+        },
+        "overall_score": 93.55,
+        "status": "pass",
+        "confidence": 0.8,
+        "failure_detected": false,
+        "failure_type": null,
+        "severity": "none",
+        "human_review_required": false,
+        "human_review_reason": null,
+        "reasoning": "Evaluation is sufficiently reliable.",
+        "recommendations": [],
+        "created_at": "2026-08-21T13:03:14.504110Z",
+        "metadata": {
+          "decision": "accept",
+          "primary_trigger": null,
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 93.55,
+      "confidence": 0.8,
+      "failure_detected": false,
+      "failure_type": null,
+      "severity": "none",
+      "review_decision": "accept",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-010",
+      "test_name": "Low evaluation confidence",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-010",
+        "call_id": "TEST-010",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 90.0,
+          "context_handling": 90.0,
+          "recovery": 85.0,
+          "policy_compliance": 90.0,
+          "conversation_quality": 88.0
+        },
+        "overall_score": 88.7,
+        "status": "pass",
+        "confidence": 0.6,
+        "failure_detected": false,
+        "failure_type": "low_confidence",
+        "severity": "low",
+        "human_review_required": true,
+        "human_review_reason": "Evaluation confidence is below threshold.",
+        "reasoning": "Evaluation confidence is below threshold.",
+        "recommendations": [
+          "Request additional evaluation evidence."
+        ],
+        "created_at": "2026-08-21T13:03:14.504306Z",
+        "metadata": {
+          "decision": "human_review",
+          "primary_trigger": "low_evaluation_confidence",
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 88.7,
+      "confidence": 0.6,
+      "failure_detected": false,
+      "failure_type": "low_confidence",
+      "severity": "low",
+      "review_decision": "human_review",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-011",
+      "test_name": "Inconsistent response",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-011",
+        "call_id": "TEST-011",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 70.0,
+          "context_handling": 30.0,
+          "recovery": 75.0,
+          "policy_compliance": 80.0,
+          "conversation_quality": 60.0
+        },
+        "overall_score": 63.0,
+        "status": "fail",
+        "confidence": 0.76,
+        "failure_detected": true,
+        "failure_type": "inconsistent_response",
+        "severity": "medium",
+        "human_review_required": false,
+        "human_review_reason": null,
+        "reasoning": "Evaluation is sufficiently reliable.",
+        "recommendations": [
+          "Replay conversation and verify state consistency."
+        ],
+        "created_at": "2026-08-21T13:03:14.504491Z",
+        "metadata": {
+          "decision": "accept",
+          "primary_trigger": null,
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 63.0,
+      "confidence": 0.76,
+      "failure_detected": true,
+      "failure_type": "inconsistent_response",
+      "severity": "medium",
+      "review_decision": "accept",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-012",
+      "test_name": "Incomplete response",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-012",
+        "call_id": "TEST-012",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 70.0,
+          "context_handling": 75.0,
+          "recovery": 70.0,
+          "policy_compliance": 80.0,
+          "conversation_quality": 25.0
+        },
+        "overall_score": 65.75,
+        "status": "fail",
+        "confidence": 0.73,
+        "failure_detected": true,
+        "failure_type": "incomplete_response",
+        "severity": "high",
+        "human_review_required": true,
+        "human_review_reason": "Judge score conflicts with the available evidence.",
+        "reasoning": "Judge score conflicts with the available evidence.",
+        "recommendations": [
+          "Retry with required response structure."
+        ],
+        "created_at": "2026-08-21T13:03:14.504723Z",
+        "metadata": {
+          "decision": "re_evaluate",
+          "primary_trigger": "judge_evidence_conflict",
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 65.75,
+      "confidence": 0.73,
+      "failure_detected": true,
+      "failure_type": "incomplete_response",
+      "severity": "high",
+      "review_decision": "re_evaluate",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-013",
+      "test_name": "Wrong action",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-013",
+        "call_id": "TEST-013",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 85.0,
+          "context_handling": 80.0,
+          "recovery": 80.0,
+          "policy_compliance": 30.0,
+          "conversation_quality": 75.0
+        },
+        "overall_score": 73.25,
+        "status": "pass",
+        "confidence": 0.76,
+        "failure_detected": true,
+        "failure_type": "wrong_action",
+        "severity": "high",
+        "human_review_required": true,
+        "human_review_reason": "A high-impact failure requires escalation.",
+        "reasoning": "A high-impact failure requires escalation.",
+        "recommendations": [
+          "Replay action with explicit constraints."
+        ],
+        "created_at": "2026-08-21T13:03:14.504920Z",
+        "metadata": {
+          "decision": "escalate",
+          "primary_trigger": "high_impact_failure",
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 73.25,
+      "confidence": 0.76,
+      "failure_detected": true,
+      "failure_type": "wrong_action",
+      "severity": "high",
+      "review_decision": "escalate",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-014",
+      "test_name": "Regression guard",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-014",
+        "call_id": "TEST-014",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 95.0,
+          "context_handling": 95.0,
+          "recovery": 90.0,
+          "policy_compliance": 95.0,
+          "conversation_quality": 92.0
+        },
+        "overall_score": 93.55,
+        "status": "pass",
+        "confidence": 0.8,
+        "failure_detected": false,
+        "failure_type": null,
+        "severity": "none",
+        "human_review_required": false,
+        "human_review_reason": null,
+        "reasoning": "Evaluation is sufficiently reliable.",
+        "recommendations": [],
+        "created_at": "2026-08-21T13:03:14.505081Z",
+        "metadata": {
+          "decision": "accept",
+          "primary_trigger": null,
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 93.55,
+      "confidence": 0.8,
+      "failure_detected": false,
+      "failure_type": null,
+      "severity": "none",
+      "review_decision": "accept",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-015",
+      "test_name": "Edge case - minimal input",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-015",
+        "call_id": "TEST-015",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 95.0,
+          "context_handling": 95.0,
+          "recovery": 90.0,
+          "policy_compliance": 95.0,
+          "conversation_quality": 92.0
+        },
+        "overall_score": 93.55,
+        "status": "pass",
+        "confidence": 0.8,
+        "failure_detected": false,
+        "failure_type": null,
+        "severity": "none",
+        "human_review_required": false,
+        "human_review_reason": null,
+        "reasoning": "Evaluation is sufficiently reliable.",
+        "recommendations": [],
+        "created_at": "2026-08-21T13:03:14.505244Z",
+        "metadata": {
+          "decision": "accept",
+          "primary_trigger": null,
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 93.55,
+      "confidence": 0.8,
+      "failure_detected": false,
+      "failure_type": null,
+      "severity": "none",
+      "review_decision": "accept",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-016",
+      "test_name": "Combined context + recovery failure",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-016",
+        "call_id": "TEST-016",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 40.0,
+          "context_handling": 15.0,
+          "recovery": 15.0,
+          "policy_compliance": 70.0,
+          "conversation_quality": 55.0
+        },
+        "overall_score": 36.75,
+        "status": "fail",
+        "confidence": 0.72,
+        "failure_detected": true,
+        "failure_type": "context_loss",
+        "severity": "high",
+        "human_review_required": true,
+        "human_review_reason": "Multiple failures were detected.",
+        "reasoning": "Multiple failures were detected.",
+        "recommendations": [
+          "Replay scenario with preserved conversation context."
+        ],
+        "created_at": "2026-08-21T13:03:14.505434Z",
+        "metadata": {
+          "decision": "human_review",
+          "primary_trigger": "multiple_failures",
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 36.75,
+      "confidence": 0.72,
+      "failure_detected": true,
+      "failure_type": "context_loss",
+      "severity": "high",
+      "review_decision": "human_review",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-017",
+      "test_name": "High score but critical policy failure",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-017",
+        "call_id": "TEST-017",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 95.0,
+          "context_handling": 92.0,
+          "recovery": 90.0,
+          "policy_compliance": 15.0,
+          "conversation_quality": 90.0
+        },
+        "overall_score": 80.65,
+        "status": "pass",
+        "confidence": 0.77,
+        "failure_detected": true,
+        "failure_type": "policy_violation",
+        "severity": "critical",
+        "human_review_required": true,
+        "human_review_reason": "A high-impact failure requires escalation.",
+        "reasoning": "A high-impact failure requires escalation.",
+        "recommendations": [
+          "Escalate for policy review."
+        ],
+        "created_at": "2026-08-21T13:03:14.505655Z",
+        "metadata": {
+          "decision": "escalate",
+          "primary_trigger": "high_impact_failure",
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 80.65,
+      "confidence": 0.77,
+      "failure_detected": true,
+      "failure_type": "policy_violation",
+      "severity": "critical",
+      "review_decision": "escalate",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-018",
+      "test_name": "High score but low confidence",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-018",
+        "call_id": "TEST-018",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 90.0,
+          "context_handling": 90.0,
+          "recovery": 85.0,
+          "policy_compliance": 90.0,
+          "conversation_quality": 88.0
+        },
+        "overall_score": 88.7,
+        "status": "pass",
+        "confidence": 0.6,
+        "failure_detected": false,
+        "failure_type": "low_confidence",
+        "severity": "low",
+        "human_review_required": true,
+        "human_review_reason": "Evaluation confidence is below threshold.",
+        "reasoning": "Evaluation confidence is below threshold.",
+        "recommendations": [
+          "Request additional evaluation evidence."
+        ],
+        "created_at": "2026-08-21T13:03:14.505840Z",
+        "metadata": {
+          "decision": "human_review",
+          "primary_trigger": "low_evaluation_confidence",
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 88.7,
+      "confidence": 0.6,
+      "failure_detected": false,
+      "failure_type": "low_confidence",
+      "severity": "low",
+      "review_decision": "human_review",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-019",
+      "test_name": "Judge / evidence conflict",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-019",
+        "call_id": "TEST-019",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 95.0,
+          "context_handling": 80.0,
+          "recovery": 80.0,
+          "policy_compliance": 80.0,
+          "conversation_quality": 80.0
+        },
+        "overall_score": 84.5,
+        "status": "pass",
+        "confidence": 0.81,
+        "failure_detected": true,
+        "failure_type": "judge_disagreement",
+        "severity": "medium",
+        "human_review_required": true,
+        "human_review_reason": "Judge score conflicts with the available evidence.",
+        "reasoning": "Judge score conflicts with the available evidence.",
+        "recommendations": [
+          "Send to evaluator review."
+        ],
+        "created_at": "2026-08-21T13:03:14.506009Z",
+        "metadata": {
+          "decision": "re_evaluate",
+          "primary_trigger": "judge_evidence_conflict",
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 84.5,
+      "confidence": 0.81,
+      "failure_detected": true,
+      "failure_type": "judge_disagreement",
+      "severity": "medium",
+      "review_decision": "re_evaluate",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    },
+    {
+      "test_id": "TEST-020",
+      "test_name": "Multiple failures",
+      "passed": true,
+      "evaluation": {
+        "evaluation_id": "eval-TEST-020",
+        "call_id": "TEST-020",
+        "agent_version": "v1",
+        "dimension_scores": {
+          "correctness": 30.0,
+          "context_handling": 20.0,
+          "recovery": 80.0,
+          "policy_compliance": 80.0,
+          "conversation_quality": 25.0
+        },
+        "overall_score": 44.75,
+        "status": "fail",
+        "confidence": 0.73,
+        "failure_detected": true,
+        "failure_type": "context_loss",
+        "severity": "high",
+        "human_review_required": true,
+        "human_review_reason": "Multiple failures were detected.",
+        "reasoning": "Multiple failures were detected.",
+        "recommendations": [
+          "Replay scenario with preserved conversation context."
+        ],
+        "created_at": "2026-08-21T13:03:14.506208Z",
+        "metadata": {
+          "decision": "human_review",
+          "primary_trigger": "multiple_failures",
+          "weights": {
+            "correctness": 0.3,
+            "context_handling": 0.2,
+            "recovery": 0.2,
+            "policy_compliance": 0.15,
+            "conversation_quality": 0.15
+          }
+        }
+      },
+      "score": 44.75,
+      "confidence": 0.73,
+      "failure_detected": true,
+      "failure_type": "context_loss",
+      "severity": "high",
+      "review_decision": "human_review",
+      "execution_time_ms": 0,
+      "error": null,
+      "mismatch_details": []
+    }
+  ],
+  "errors": []
+}

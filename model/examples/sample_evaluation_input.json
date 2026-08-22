@@ -1,0 +1,27 @@
+{
+  "call_id": "CALL-0001",
+  "agent_version": "v1.2.0",
+  "user_input": "I was charged twice for my last bill. Can you fix it?",
+  "expected_behavior": "Acknowledge the issue, verify the charge, apologise, and issue a refund if confirmed.",
+  "expected_result": "Agent confirms the duplicate charge and issues a full refund of $49.99.",
+  "actual_response": "I see you were charged twice. I have confirmed the duplicate and issued a refund of $49.99.",
+  "conversation_context": [
+    {
+      "role": "user",
+      "content": "My bill seems higher this month.",
+      "timestamp": "2026-08-21T09:00:00Z"
+    },
+    {
+      "role": "agent",
+      "content": "Let me look at your account and recent charges.",
+      "timestamp": "2026-08-21T09:00:03Z"
+    }
+  ],
+  "scenario": "billing-duplicate-charge",
+  "root_cause": "retry-payment-job-ran-twice",
+  "digital_twin": "replay-1001: duplicate charge reproduced in 2 of 3 runs",
+  "metadata": {
+    "region": "us-east",
+    "channel": "phone"
+  }
+}

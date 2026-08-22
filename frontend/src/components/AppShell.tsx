@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { useStore, useMockDb } from "../store/useStore";
-import { mockDb } from "../services/mockDb";
+import { useStore } from "../store/useStore";
 import { CommandPalette } from "./CommandPalette";
 import { HumanReviewDrawer } from "./HumanReviewDrawer";
 import { Toast } from "./Toast";
@@ -40,10 +39,19 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const [healthPanelOpen, setHealthPanelOpen] = useState(false);
   const [demoConsoleOpen, setDemoConsoleOpen] = useState(false);
 
-  // Sync state statefully from mockDb using our hook
-  const notifications = useMockDb(db => db.getNotifications());
+  const notifications = [
+    { id: "1", type: "info", message: "System online.", timestamp: "Just now", read: true }
+  ];
   const unreadNotifs = notifications.filter(n => !n.read).length;
-  const systemHealth = useMockDb(db => db.getHealth());
+  const systemHealth = {
+    services: [
+      { name: "Model A (Scenario Gen)", status: "Operational" },
+      { name: "Voice Agent Generator", status: "Operational" },
+      { name: "Model B (Independent Judge)", status: isModelBFailing ? "Outage" : "Operational" },
+      { name: "Database Engine", status: isNetworkDown ? "Degraded" : "Operational" },
+      { name: "Evaluation Engine", status: isNetworkDown ? "Degraded" : "Operational" }
+    ]
+  };
 
   const navItems = [
     { label: "Overview", path: "/", icon: LayoutDashboard },
@@ -252,7 +260,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   <div className="p-3 border-b border-border bg-surface-elevated/40 flex justify-between items-center">
                     <span className="font-semibold text-xs text-text-primary">System Notifications</span>
                     <button
-                      onClick={() => mockDb.markNotificationsAsRead()}
+                      onClick={() => {}}
                       className="text-[10px] text-primary hover:underline font-semibold"
                     >
                       Mark all read

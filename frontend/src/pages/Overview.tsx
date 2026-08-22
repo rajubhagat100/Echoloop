@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../services/api";
-import { useStore, useMockDb } from "../store/useStore";
+import { useStore } from "../store/useStore";
 import { FallbackStatusPanel } from "../components/FallbackStatusPanel";
 import {
   LineChart,
@@ -27,27 +27,34 @@ export const Overview: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>(null);
 
-  // Sync state statefully from mockDb
-  const calls = useMockDb(db => db.getCalls());
-  const runs = useMockDb(db => db.getRuns());
+  const [calls, setCalls] = useState<any[]>([]);
+  const [runs, setRuns] = useState<any[]>([]);
+  const [evals, setEvals] = useState<any[]>([]);
 
   // Fetch overview data statefully
   const fetchOverview = () => {
     setLoading(true);
-    api.getOverview()
-      .then((res) => {
-        setData(res);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setLoading(false);
-        addToast("error", err.message || "Failed to load overview data.");
-      });
+    
+    Promise.all([
+      api.getOverview(),
+      api.getFailedCalls(),
+      api.getPipelineRuns(),
+      api.getEvaluations()
+    ]).then(([res, c, r, e]) => {
+      setData(res);
+      setCalls(c);
+      setRuns(r);
+      setEvals(e);
+      setLoading(false);
+    }).catch((err) => {
+      setLoading(false);
+      addToast("error", err.message || "Failed to load overview data.");
+    });
   };
 
   useEffect(() => {
     fetchOverview();
-  }, [calls, runs, isNetworkDown]); // Fetch on updates or simulated outages
+  }, [isNetworkDown]); // Fetch on updates or simulated outages
 
   if (loading && !data) {
     return (
@@ -113,11 +120,16 @@ export const Overview: React.FC = () => {
   ];
 
   // Active platform risks
-  const activeRisks = [
-    { id: "FC-1024", type: "High confidence failure", label: "Refund policy mismatch", severity: "High", link: "/failed-calls/FC-1024" },
-    { id: "EV-8891", type: "Low confidence evaluation", label: "Model disagreement 27 points", severity: "Needs review", link: "/evaluations/EV-8891" },
-    { id: "V3", type: "Model degradation warning", label: "V3 Recovery score dropped 6%", severity: "Medium", link: "/agents/V3" }
-  ];
+  const activeRisks: any[] = [];
+  if (calls && calls.length > 0) {
+    activeRisks.push({ id: calls[0].id.substring(0, 8), type: "High confidence failure", label: calls[0].issue, severity: calls[0].severity, link: `/failed-calls/${calls[0].id}` });
+  }
+  if (evals && evals.length > 0) {
+    activeRisks.push({ id: evals[0].id.substring(0, 8), type: "Low confidence evaluation", label: "Model disagreement", severity: evals[0].status, link: `/evaluations/${evals[0].id}` });
+  }
+  if (calls && calls.length > 1) {
+    activeRisks.push({ id: calls[1].id.substring(0, 8), type: "Model degradation warning", label: "Recovery score dropped", severity: "Medium", link: `/failed-calls/${calls[1].id}` });
+  }
 
   // Recent Failed Calls (first 4 items)
   const recentCalls = calls.slice(0, 4);

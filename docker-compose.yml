@@ -1,10 +1,21 @@
 services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: /api
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
   backend:
     build: ./backend
     ports:
       - "8000:8000"
     volumes:
       - ./backend:/app
+      - ./model:/app/model
     env_file:
       - ./backend/.env
     depends_on:
@@ -16,6 +27,7 @@ services:
     command: python -m app.workers.worker
     volumes:
       - ./backend:/app
+      - ./model:/app/model
     env_file:
       - ./backend/.env
     depends_on:

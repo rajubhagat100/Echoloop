@@ -2,15 +2,13 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../services/api";
 import type { PipelineRun } from "../types";
-import { useStore, useMockDb } from "../store/useStore";
+import { useStore } from "../store/useStore";
 import { Terminal, ChevronRight } from "lucide-react";
 
 export const PipelineRuns: React.FC = () => {
   const navigate = useNavigate();
   const { addToast } = useStore();
   
-  // Sync stateful updates from mockDb
-  const runs = useMockDb(db => db.getRuns());
   const [list, setList] = useState<PipelineRun[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -25,7 +23,7 @@ export const PipelineRuns: React.FC = () => {
         setLoading(false);
         addToast("error", err.message || "Failed to load pipeline runs.");
       });
-  }, [runs]);
+  }, []);
 
   return (
     <div className="flex flex-col gap-6 w-full animate-slide-in select-none">

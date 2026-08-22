@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict
 
 
 class EvaluationCreate(BaseModel):
-    test_run_id: UUID
+    test_run_id: Optional[UUID] = None
     score: Optional[float] = None
     confidence_score: Optional[float] = None
     failure_detected: bool = False
@@ -18,7 +18,7 @@ class EvaluationResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
-    test_run_id: UUID
+    test_run_id: Optional[UUID] = None
     score: Optional[float] = None
     confidence_score: Optional[float] = None
     failure_detected: bool = False

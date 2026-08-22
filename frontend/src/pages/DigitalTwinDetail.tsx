@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { api } from "../services/api";
-import { useStore, useMockDb } from "../store/useStore";
+import { useStore } from "../store/useStore";
 import { TraceabilityHeader } from "../components/TraceabilityHeader";
 import { ScenarioDiff } from "../components/ScenarioDiff";
 import { Sliders, Play, Settings } from "lucide-react";
@@ -15,8 +15,6 @@ export const DigitalTwinDetail: React.FC = () => {
   const [twin, setTwin] = useState<any>(null);
   const [selectedVarId, setSelectedVarId] = useState<string>("");
 
-  // Sync state statefully from mockDb on refreshes
-  const calls = useMockDb(db => db.getCalls());
 
   useEffect(() => {
     setLoading(true);
@@ -32,7 +30,7 @@ export const DigitalTwinDetail: React.FC = () => {
         setLoading(false);
         addToast("error", err.message || "Failed to load digital twin details.");
       });
-  }, [id, calls]);
+  }, [id]);
 
   if (loading || !twin) {
     return (
@@ -46,7 +44,7 @@ export const DigitalTwinDetail: React.FC = () => {
     );
   }
 
-  const activeVariation = twin.variations.find((v: any) => v.id === selectedVarId) || twin.variations[0];
+  const activeVariation = twin.variations && twin.variations.length > 0 ? (twin.variations.find((v: any) => v.id === selectedVarId) || twin.variations[0]) : null;
 
   const handleCreateReplay = () => {
     addToast("success", `Scenario variation loaded. Preparing Replay console.`);
@@ -58,10 +56,7 @@ export const DigitalTwinDetail: React.FC = () => {
       {/* Traceability Header */}
       <TraceabilityHeader
         fcId={twin.failureId}
-        prId="PR-2045"
         dtId={twin.id}
-        rpId="RP-8821"
-        evId="EV-8891"
         activeId="DT"
       />
 
@@ -122,7 +117,7 @@ export const DigitalTwinDetail: React.FC = () => {
           </div>
 
           <div className="flex flex-col gap-2">
-            {twin.variations.map((v: any) => (
+            {(twin.variations || []).map((v: any) => (
               <div
                 key={v.id}
                 onClick={() => setSelectedVarId(v.id)}
@@ -139,6 +134,9 @@ export const DigitalTwinDetail: React.FC = () => {
                 <p className="text-[11px] opacity-75 mt-1 leading-normal">{v.description}</p>
               </div>
             ))}
+            {(!twin.variations || twin.variations.length === 0) && (
+              <div className="text-xs text-text-secondary italic">No variations available for this scenario.</div>
+            )}
           </div>
 
           <button

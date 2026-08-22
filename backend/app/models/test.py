@@ -38,14 +38,25 @@ class Evaluation(Base):
     __tablename__ = "evaluations"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    test_run_id = Column(UUID(as_uuid=True), ForeignKey("test_runs.id", ondelete="CASCADE"), nullable=False)
-    score = Column(Float, nullable=True)
-    confidence_score = Column(Float, nullable=True)
+    test_run_id = Column(UUID(as_uuid=True), ForeignKey("test_runs.id", ondelete="CASCADE"), nullable=True)
+    call_id = Column(UUID(as_uuid=True), ForeignKey("calls.id", ondelete="CASCADE"), nullable=True)
+    
+    overall_score = Column(Float, nullable=True)
+    confidence = Column(Float, nullable=True)
+    dimension_scores = Column(JSON, nullable=True)
+    failure_type = Column(String(100), nullable=True)
+    severity = Column(String(50), nullable=True)
+    human_review_reason = Column(Text, nullable=True)
+    reasoning = Column(Text, nullable=True)
+    recommendations = Column(JSON, nullable=True)
+    
+    score = Column(Float, nullable=True)  # Legacy
+    confidence_score = Column(Float, nullable=True)  # Legacy
     failure_detected = Column(Boolean, nullable=False, default=False)
     human_review_required = Column(Boolean, nullable=False, default=False)
-    reason = Column(Text, nullable=True)
-    # Status: pending, processing, completed, failed, needs_human_review
+    reason = Column(Text, nullable=True)  # Legacy
     status = Column(String(50), nullable=False, default="completed")
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     test_run = relationship("TestRun", back_populates="evaluations")
+    call = relationship("Call", back_populates="evaluations")

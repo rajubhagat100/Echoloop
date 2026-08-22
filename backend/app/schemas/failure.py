@@ -85,3 +85,11 @@ class AnalyzeResponse(BaseModel):
     call_id: UUID
     failure_id: Optional[UUID] = None
     message: str
+
+class FailureStatusUpdate(BaseModel):
+    status: str
+
+class ReplayResponse(BaseModel):
+    status: str
+    task_id: str
+    message: str

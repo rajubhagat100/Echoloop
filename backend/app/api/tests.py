@@ -87,3 +87,10 @@ def trigger_test_run(payload: TestRunTriggerRequest, db: Session = Depends(get_d
         test_case_id=test_case.id,
         message="Test run job enqueued for evaluation",
     )
+
+
+@router.post("/mock_target")
+def mock_target_agent(payload: dict):
+    """Mock target agent endpoint for E2E testing."""
+    input_text = payload.get("input_text", "")
+    return {"actual_response": f"Mock response for: {input_text}"}

@@ -19,3 +19,4 @@ class Call(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     failures = relationship("Failure", back_populates="call", cascade="all, delete-orphan")
+    evaluations = relationship("Evaluation", back_populates="call", cascade="all, delete-orphan")

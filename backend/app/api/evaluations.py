@@ -1,3 +1,4 @@
+from typing import List
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -8,6 +9,11 @@ from app.schemas.evaluation import EvaluationResponse
 
 router = APIRouter(tags=["Evaluations"])
 
+@router.get("/evaluations", response_model=List[EvaluationResponse])
+def list_evaluations(skip: int = 0, limit: int = 50, db: Session = Depends(get_db)):
+    """List all evaluation reports."""
+    evaluations = db.query(Evaluation).offset(skip).limit(limit).all()
+    return evaluations
 
 @router.get("/evaluations/{id}", response_model=EvaluationResponse)
 def get_evaluation(id: UUID, db: Session = Depends(get_db)):

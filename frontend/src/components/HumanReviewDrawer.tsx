@@ -1,6 +1,6 @@
 import React from "react";
 import { useStore } from "../store/useStore";
-import { mockDb } from "../services/mockDb";
+import { api } from "../services/api";
 import { X, CheckCircle, XCircle, RotateCcw, AlertTriangle } from "lucide-react";
 
 export const HumanReviewDrawer: React.FC = () => {
@@ -11,16 +11,27 @@ export const HumanReviewDrawer: React.FC = () => {
     addToast
   } = useStore();
 
-  if (!activeReviewCallId || !activeReviewEvalId) return null;
+  const [call, setCall] = React.useState<any>(null);
+  const [evaluation, setEvaluation] = React.useState<any>(null);
 
-  const call = mockDb.getCallById(activeReviewCallId);
-  const evaluation = mockDb.getEvaluationById(activeReviewEvalId);
+  React.useEffect(() => {
+    if (activeReviewCallId && activeReviewEvalId) {
+      Promise.all([
+        api.getFailedCall(activeReviewCallId),
+        api.getEvaluation(activeReviewEvalId)
+      ]).then(([c, e]) => {
+        setCall(c);
+        setEvaluation(e);
+      }).catch(() => {
+        addToast("error", "Failed to load review data.");
+      });
+    }
+  }, [activeReviewCallId, activeReviewEvalId]);
 
   if (!call || !evaluation) return null;
 
-  // Compute model score diffs
-  const scoresA = evaluation.modelA.scores || {};
-  const scoresB = evaluation.modelB.scores || {};
+  const scoresA = evaluation.modelA?.scores || {};
+  const scoresB = evaluation.modelB?.scores || {};
   const metricsKeys = ["correctness", "contextHandling", "recovery", "policyCompliance", "conversationQuality"];
   
   const scoreDiffs = metricsKeys.map(k => {
@@ -34,23 +45,18 @@ export const HumanReviewDrawer: React.FC = () => {
     };
   });
 
-  const handleDecision = (decision: "Accept" | "Reject" | "Rerun") => {
+  const handleDecision = async (decision: "Accept" | "Reject" | "Rerun") => {
+    if (!activeReviewCallId) return;
     if (decision === "Accept") {
-      mockDb.updateCallStatus(activeReviewCallId, "Accepted");
-      addToast("success", `Evaluation for ${activeReviewCallId} approved statefully.`);
+      await api.updateCallStatus(activeReviewCallId, "Accepted");
+      addToast("success", `Evaluation for ${activeReviewCallId} approved.`);
     } else if (decision === "Reject") {
-      mockDb.updateCallStatus(activeReviewCallId, "Rejected");
-      addToast("error", `Evaluation for ${activeReviewCallId} rejected statefully.`);
+      await api.updateCallStatus(activeReviewCallId, "Rejected");
+      addToast("error", `Evaluation for ${activeReviewCallId} rejected.`);
     } else if (decision === "Rerun") {
       addToast("info", `Re-running evaluations for ${activeReviewCallId}...`);
-      mockDb.triggerReplaySimulation(
-        activeReviewCallId,
-        "v2",
-        () => {},
-        () => {
-          addToast("success", `Adversarial replay completed statefully for ${activeReviewCallId}.`);
-        }
-      );
+      await api.triggerReplaySimulation(activeReviewCallId);
+      addToast("success", `Adversarial replay triggered for ${activeReviewCallId}.`);
     }
     closeReviewDrawer();
   };

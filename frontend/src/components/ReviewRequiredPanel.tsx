@@ -1,11 +1,11 @@
 import React from "react";
 import { useStore } from "../store/useStore";
-import { mockDb } from "../services/mockDb";
+import { api } from "../services/api";
 import { AlertCircle, Eye, CheckCircle2, XCircle, RotateCcw } from "lucide-react";
 
 interface ReviewRequiredPanelProps {
   callId: string;
-  evalId: string;
+  evalId?: string;
   confidence: number;
   reason?: string;
 }
@@ -18,26 +18,20 @@ export const ReviewRequiredPanel: React.FC<ReviewRequiredPanelProps> = ({
 }) => {
   const { openReviewDrawer, addToast } = useStore();
 
-  const handleDirectAccept = () => {
-    mockDb.updateCallStatus(callId, "Accepted");
+  const handleDirectAccept = async () => {
+    await api.updateCallStatus(callId, "Accepted");
     addToast("success", `Evaluation for ${callId} accepted manually.`);
   };
 
-  const handleDirectReject = () => {
-    mockDb.updateCallStatus(callId, "Rejected");
+  const handleDirectReject = async () => {
+    await api.updateCallStatus(callId, "Rejected");
     addToast("error", `Evaluation for ${callId} rejected manually.`);
   };
 
-  const handleRerun = () => {
+  const handleRerun = async () => {
     addToast("info", `Initiating fresh evaluation re-run for ${callId}...`);
-    mockDb.triggerReplaySimulation(
-      callId,
-      "v2",
-      () => {},
-      () => {
-        addToast("success", `Re-run completed statefully for ${callId}.`);
-      }
-    );
+    await api.triggerReplaySimulation(callId);
+    addToast("success", `Re-run completed statefully for ${callId}.`);
   };
 
   return (
@@ -53,13 +47,15 @@ export const ReviewRequiredPanel: React.FC<ReviewRequiredPanelProps> = ({
       </div>
 
       <div className="flex flex-wrap gap-2 pt-1">
-        <button
-          onClick={() => openReviewDrawer(callId, evalId)}
-          className="flex items-center gap-1.5 py-1.5 px-3 bg-primary hover:bg-primary/90 text-text-primary text-xs rounded font-medium transition-colors shadow-lg shadow-primary/20"
-        >
-          <Eye className="w-3.5 h-3.5" />
-          Review Evaluation
-        </button>
+        {evalId && (
+          <button
+            onClick={() => openReviewDrawer(callId, evalId)}
+            className="flex items-center gap-1.5 py-1.5 px-3 bg-primary hover:bg-primary/90 text-text-primary text-xs rounded font-medium transition-colors shadow-lg shadow-primary/20"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            Review Evaluation
+          </button>
+        )}
 
         <button
           onClick={handleRerun}

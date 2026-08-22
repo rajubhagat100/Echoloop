@@ -14,20 +14,20 @@ interface TraceabilityHeaderProps {
 
 export const TraceabilityHeader: React.FC<TraceabilityHeaderProps> = ({
   fcId,
-  prId = "PR-2045",
-  dtId = "DT-3310",
-  rpId = "RP-8821",
-  evId = "EV-8891",
-  rcId = "RC-5012",
+  prId,
+  dtId,
+  rpId,
+  evId,
+  rcId,
   activeId
 }) => {
   const steps = [
     { label: "Failed Call", id: fcId, path: `/failed-calls/${fcId}`, prefix: "FC" },
-    { label: "Pipeline Run", id: prId, path: `/pipeline-runs/${prId}`, prefix: "PR" },
-    { label: "Digital Twin", id: dtId, path: `/digital-twins/${dtId}`, prefix: "DT" },
-    { label: "Replay", id: rpId, path: `/replays/${fcId}`, prefix: "RP" },
-    { label: "Evaluation", id: evId, path: `/evaluations/${evId}`, prefix: "EV" },
-    { label: "Regression", id: rcId, path: `/regression`, prefix: "RC" }
+    ...(prId ? [{ label: "Pipeline Run", id: prId, path: `/pipeline-runs/${prId}`, prefix: "PR" }] : []),
+    ...(dtId ? [{ label: "Digital Twin", id: dtId, path: `/digital-twins/${dtId}`, prefix: "DT" }] : []),
+    ...(rpId ? [{ label: "Replay", id: rpId, path: `/replays/${fcId}`, prefix: "RP" }] : []),
+    ...(evId ? [{ label: "Evaluation", id: evId, path: `/evaluations/${evId}`, prefix: "EV" }] : []),
+    ...(rcId ? [{ label: "Regression", id: rcId, path: `/regression`, prefix: "RC" }] : [])
   ];
 
   return (
