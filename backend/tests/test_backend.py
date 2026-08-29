@@ -110,8 +110,10 @@ class TestEchoLoopBackend(unittest.TestCase):
         self.assertEqual(fetched_call.id, created_call.id)
         self.assertEqual(fetched_call.call_metadata, {"caller_tier": "gold", "customer_id": "cust_9988"})
 
-    def test_03_analysis_and_failures_api_and_status(self):
+    @patch("app.api.analysis.enqueue_job")
+    def test_03_analysis_and_failures_api_and_status(self, mock_enqueue):
         """Test POST /analyze, GET /failures, and GET /failures/{id} with status field."""
+        mock_enqueue.return_value = "mock_task_id"
         call = Call(
             transcript="User: I want to cancel my ticket. Agent: Goodbye.",
             audio_url="https://echoloop.storage/calls/premature_hangup.mp3",
@@ -136,10 +138,12 @@ class TestEchoLoopBackend(unittest.TestCase):
         self.assertGreater(len(failure.root_causes), 0)
         self.assertGreater(len(failure.digital_twins), 0)
 
+    @patch("app.api.tests.enqueue_job")
     @patch("app.workers.execution.HttpExecutionAdapter.execute_test_case", new_callable=AsyncMock)
     @patch("model.adapters.groq_provider.ChatOpenAI.ainvoke")
-    def test_04_tests_and_evaluations_api(self, mock_ainvoke, mock_execute):
+    def test_04_tests_and_evaluations_api(self, mock_ainvoke, mock_execute, mock_enqueue):
         """Test POST /tests, GET /tests, POST /tests/run, and GET /evaluations/{id} with status."""
+        mock_enqueue.return_value = "mock_task_id"
         mock_execute.return_value = "Mock target agent response"
         
         import json
